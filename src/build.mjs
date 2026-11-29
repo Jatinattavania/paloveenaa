@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from './templates/layout.mjs';
 import * as P from './templates/pages.mjs';
-import { productUrl, priceOf } from './templates/components.mjs';
-import { imgUrl } from './templates/helpers.mjs';
+import { productUrl, priceOf, registerCategories } from './templates/components.mjs';
+import { imgUrl, waNumber } from './templates/helpers.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(SRC, '..', 'website');
@@ -17,6 +17,10 @@ const catalog = read('products.json');
 const blog = read('blog.json');
 const pages = read('pages.json');
 const policies = read('policies.json');
+const chatbot = read('chatbot.json');
+if (!waNumber(settings)) console.warn('Note: settings.json → "whatsapp" is empty, so "Customise order" and "Book an appointment" link to the Contact page.');
+const features = { journal: false, chatbot: true, ...settings.features }; // on/off switches (settings.json → features)
+registerCategories(catalog.categories); // product cards show the category name
 const v = Date.now().toString(36); // cache-busting version for CSS/JS
 
 // When the site is served from a sub-folder (GitHub Pages: /paloveenaa) set BASE_PATH=/paloveenaa.
@@ -65,7 +69,7 @@ clean(OUT);
 
 const written = [];
 function page(urlPath, render, { sitemap = true } = {}) {
-  const ctx = { settings, catalog, blog, pages, policies, v, csp, path: urlPath };
+  const ctx = { settings: { ...settings, features }, catalog, blog, pages, policies, chatbot, v, csp, path: urlPath };
   const { meta, body } = render(ctx);
   if (BASE) meta.noindex = true;
   const file = urlPath === '/404' ? path.join(OUT, '404.html') : path.join(OUT, urlPath, 'index.html');
@@ -78,11 +82,16 @@ page('/', P.home);
 page('/shop/', (c) => P.shop(c));
 for (const cat of catalog.categories) page(`/product-category/${cat.slug}/`, (c) => P.shop(c, cat));
 for (const p of catalog.products) page(productUrl(p), (c) => P.product(c, p));
+page('/collections/', P.collections);
+for (const c of pages.home.collections.items) page(P.collectionUrl(c), (ctx) => P.collection(ctx, c));
 page('/about/', P.about);
 page('/faq/', P.faq);
 page('/contact/', P.contact);
-page('/blog/', P.blogIndex);
-for (const post of blog.posts) page(`/blog/${post.slug}/`, (c) => P.blogPost(c, post));
+// Journal (blog) is switched off in settings.json → features.journal; the templates stay in place for later.
+if (features.journal) {
+  page('/blog/', P.blogIndex);
+  for (const post of blog.posts) page(`/blog/${post.slug}/`, (c) => P.blogPost(c, post));
+}
 page('/cart/', P.cart);
 page('/checkout/', P.checkout);
 page('/order-received/', P.orderReceived);
@@ -145,6 +154,29 @@ writeFileSync(
   })))
 );
 
+// Chat assistant data (src/data/chatbot.json): fill in {email}/{coupon}/… and drop WhatsApp links when no number is set.
+if (features.chatbot) {
+  const [coupon = '', couponOff = ''] = Object.entries(settings.shop?.coupons || {})[0] || [];
+  const wa = waNumber(settings);
+  const fill = (s = '') => s.replaceAll('{email}', settings.email).replaceAll('{siteName}', settings.siteName)
+    .replaceAll('{coupon}', coupon).replaceAll('{couponOff}', String(couponOff));
+  const links = (list = []) => list
+    .map((l) => ({ text: fill(l.text), href: l.href === 'whatsapp' ? (wa ? `https://wa.me/${wa}` : '') : fill(l.href) }))
+    .filter((l) => l.href);
+  const { _help, _help_styles, styleWords = {}, ...bot } = chatbot;
+  const out = {
+    ...bot,
+    greeting: fill(bot.greeting),
+    fallback: fill(bot.fallback),
+    fallbackLinks: links(bot.fallbackLinks),
+    topics: bot.topics.map((t) => ({ ...t, answer: fill(t.answer), question: fill(t.question || ''), links: links(t.links) })),
+    styles: catalog.categories.map((c) => ({ slug: c.slug, name: c.name, url: `/product-category/${c.slug}/`, words: [c.name, c.slug.replace(/-/g, ' '), ...(styleWords[c.slug] || [])] })),
+  };
+  const ids = new Set(out.topics.map((t) => t.id));
+  for (const id of [...out.start, ...out.topics.flatMap((t) => t.related || [])]) if (!ids.has(id)) throw new Error(`chatbot.json: unknown topic id "${id}"`);
+  writeFileSync(path.join(OUT, 'assets', 'data', 'chatbot.json'), JSON.stringify(out));
+}
+
 // SEO files.
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${written.map((u) => `  <url><loc>${settings.siteUrl}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
@@ -159,8 +191,10 @@ const redirects = [
   ['^home-4/?$', '/'],
   ['^my-account/?$', '/account/'],
   ['^yith-compare/?$', '/shop/'],
-  ...blog.posts.map((p) => [`^archives/${p.id}/?$`, `/blog/${p.slug}/`]),
-  ...blog.posts.map((p) => [`^${p.slug}/?$`, `/blog/${p.slug}/`]),
+  // Old WordPress post URLs → the matching Journal story (or the home page while the Journal is off).
+  ...blog.posts.map((p) => [`^archives/${p.id}/?$`, features.journal ? `/blog/${p.slug}/` : '/']),
+  ...blog.posts.map((p) => [`^${p.slug}/?$`, features.journal ? `/blog/${p.slug}/` : '/']),
+  ...(features.journal ? [] : [['^blog(/.*)?$', '/']]),
   ['^wp-(admin|login\\.php).*$', '/'],
 ];
 writeFileSync(path.join(OUT, '.htaccess'), `# Generated by src/build.mjs

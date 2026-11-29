@@ -2,49 +2,70 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'Jost';
-  src: url('../fonts/jost.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* ------------------------------------------------------------------ fonts (self-hosted, OFL) */
+/* Newsreader – headings. Inter – body. "-ext" files only download when a character needs them (e.g. ₹). */
+@font-face { font-family: 'Newsreader'; src: url('../fonts/newsreader.woff2') format('woff2'); font-weight: 300 600; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Newsreader'; src: url('../fonts/newsreader-ext.woff2') format('woff2'); font-weight: 300 600; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Newsreader'; src: url('../fonts/newsreader-italic.woff2') format('woff2'); font-weight: 300 600; font-style: italic; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-ext.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply font-sans text-[15px] leading-relaxed text-muted bg-white antialiased; }
-  h1, h2, h3, h4, h5, h6 { @apply text-ink font-medium leading-tight; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body { @apply bg-ivory font-sans text-[15px] leading-[1.75] text-muted antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, h3, h4, h5, h6 { @apply font-serif font-normal leading-[1.12] tracking-[-0.01em] text-ink; }
+  ::selection { background: #E9DED4; color: #2A1F1B; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
   [hidden] { display: none !important; }
 }
 
 @layer components {
-  .container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6 xl:px-0; }
+  .container-site { @apply mx-auto w-full max-w-site px-5 sm:px-8 xl:px-0; }
 
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-8 py-3.5 text-sm font-medium uppercase tracking-[0.2em] transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed; }
-  .btn-brand { @apply btn bg-brand text-white hover:bg-ink; }
-  .btn-outline { @apply btn border-2 border-brand text-ink hover:bg-brand hover:text-white; }
-  .btn-dark { @apply btn bg-ink text-white hover:bg-brand; }
+  /* Small letter-spaced label above headings: "OUR STORY", "CRAFTSMANSHIP" … */
+  .eyebrow { @apply text-[11px] font-medium uppercase tracking-eyebrow text-taupe sm:text-xs; }
+  .display { @apply font-serif text-[2.6rem] leading-[1.04] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[5.25rem]; }
+  .section-title { @apply font-serif text-3xl leading-[1.1] text-ink sm:text-4xl lg:text-[2.9rem]; }
+  .lead { @apply text-base leading-[1.85] text-muted sm:text-[17px]; }
 
-  .section-title { @apply text-3xl md:text-[35px] font-medium text-ink; }
+  /* Pill buttons */
+  .btn { @apply relative inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-medium transition-all duration-300 ease-silk disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-brand { @apply btn bg-brand text-ivory shadow-soft hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lift disabled:hover:translate-y-0; }
+  .btn-outline { @apply btn border border-[#D8C9BC] bg-transparent text-ink hover:-translate-y-0.5 hover:border-brand hover:bg-white; }
+  .btn-dark { @apply btn bg-ink text-ivory hover:-translate-y-0.5 hover:bg-brand; }
+  .btn-arrow svg { @apply transition-transform duration-300 ease-silk; }
+  .btn-arrow:hover svg { @apply translate-x-1; }
+  /* "VIEW COLLECTION →" text link */
+  .link-eyebrow { @apply inline-flex items-center gap-2 text-xs font-medium uppercase tracking-eyebrow text-taupe transition-colors hover:text-brand; }
 
-  .field { @apply w-full rounded-md border border-transparent bg-[#F8F8F8] px-6 py-4 text-ink placeholder:text-muted/80 focus:border-brand focus:bg-white focus:outline-none transition; }
+  .card { @apply rounded-4xl bg-white shadow-card; }
+  .pill { @apply inline-flex items-center rounded-full border border-line bg-white px-5 py-3 text-sm text-ink; }
+
+  .field { @apply w-full rounded-2xl border border-line bg-white px-5 py-3.5 text-ink transition placeholder:text-taupe/70 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10; }
   .field-label { @apply mb-1.5 block text-sm font-medium text-ink; }
 
-  .icon-btn { @apply relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:text-brand; }
-  .badge-count { @apply absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold leading-none text-white; }
+  .icon-btn { @apply relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-sand/60 hover:text-brand; }
+  .badge-count { @apply absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold leading-none text-ivory; }
+  .arrow-btn { @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink transition duration-300 hover:border-brand hover:bg-brand hover:text-ivory disabled:opacity-40; }
 
-  .arrow-btn { @apply inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition hover:bg-brand hover:text-white disabled:opacity-40; }
-
-  /* Rich text from the old WordPress posts/pages */
-  .prose-content { @apply text-[15px] leading-[1.75]; }
-  .prose-content h2 { @apply mt-10 mb-4 text-3xl md:text-[40px] font-medium; }
-  .prose-content h3 { @apply mt-8 mb-3 text-2xl font-medium; }
+  /* Rich text (blog posts, policies) */
+  .prose-content { @apply text-[16px] leading-[1.85]; }
+  .prose-content h2 { @apply mb-4 mt-12 font-serif text-3xl text-ink md:text-[2.4rem]; }
+  .prose-content h3 { @apply mb-3 mt-8 font-serif text-2xl text-ink; }
   .prose-content p { @apply mb-5; }
-  .prose-content ul { @apply mb-5 list-disc space-y-2 pl-6; }
+  .prose-content ul { @apply mb-5 list-disc space-y-2 pl-6 marker:text-taupe; }
   .prose-content ol { @apply mb-5 list-decimal space-y-2 pl-6; }
-  .prose-content strong, .prose-content b { @apply font-semibold text-ink/70; }
+  .prose-content strong, .prose-content b { @apply font-semibold text-ink/80; }
   .prose-content a { @apply text-brand underline underline-offset-2; }
+
+  /* Images inside rounded frames zoom very slowly on hover */
+  .zoom-img { @apply transition-transform duration-[1400ms] ease-silk; }
+  .group:hover .zoom-img { transform: scale(1.045); }
 }
 
 @layer utilities {
@@ -52,18 +73,58 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   /* relative: keeps absolutely-positioned children (e.g. sr-only labels) inside the scroll area */
   .snap-row { @apply relative flex snap-x snap-mandatory overflow-x-auto scroll-smooth no-scrollbar; }
-  .text-shadow { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
 }
 
-/* FAQ accordion (native <details>) */
-details > summary { list-style: none; }
+/* ------------------------------------------------------------------ subtle motion */
+/* Page-load entrance for hero pieces: add data-rise (and optionally style="--d: 2" for a stagger step). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-rise] { animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--d, 0) * 110ms); }
+}
+
+/* Scroll reveal: sections fade up as they enter the screen. Pure CSS (scroll-driven animations), so there
+   is no flicker and no script; browsers without support simply show everything normally. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    /* Photos drift a touch slower than the page for a quiet sense of depth. */
+    [data-drift] {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: translateY(-4%) scale(1.08); } to { transform: translateY(4%) scale(1.08); } }
+
+/* Header: transparent at the top, soft frosted bar once the page scrolls (class set in app.js). */
+.site-header { transition: background-color 0.4s ease, box-shadow 0.4s ease, backdrop-filter 0.4s ease; }
+.site-header.is-scrolled { background-color: rgba(250, 247, 242, 0.86); backdrop-filter: saturate(1.4) blur(14px); box-shadow: 0 1px 0 #E5DAD0, 0 12px 30px -24px rgba(74, 44, 36, 0.35); }
+
+/* Announcement bar: messages gently cross-fade (app.js swaps them). */
+[data-announce] [data-msg] { transition: opacity 0.6s ease, transform 0.6s ease; }
+[data-announce] [data-msg][aria-hidden='true'] { opacity: 0; transform: translateY(6px); }
+
+/* Nav underline that grows on hover */
+.nav-link { position: relative; }
+.nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.nav-link:hover::after, .nav-link[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
+
+/* FAQ / product accordions (native <details>) */
+details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
-details[open] .faq-arrow { transform: rotate(180deg); }
+details[open] .faq-arrow { transform: rotate(45deg); }
 details[open] summary { color: theme('colors.brand.DEFAULT'); }
 
 /* Drawers & modal */
-.drawer { transition: transform 0.3s ease, visibility 0.3s; }
-.overlay { transition: opacity 0.3s ease, visibility 0.3s; }
+.drawer { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s, opacity 0.35s ease; }
+.overlay { transition: opacity 0.35s ease, visibility 0.35s; }
 
 /* Mega menu (desktop). Hidden state: faded + nudged down. It closes after a short delay so moving the
    mouse diagonally from "Shop" to the panel doesn't drop it. Only the Tailwind translate-y variable is
@@ -72,7 +133,7 @@ details[open] summary { color: theme('colors.brand.DEFAULT'); }
   opacity: 0;
   visibility: hidden;
   --tw-translate-y: 0.5rem;
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.25s;
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.25s;
 }
 .has-mega:hover .mega, .has-mega:focus-within .mega {
   opacity: 1;
@@ -82,9 +143,41 @@ details[open] summary { color: theme('colors.brand.DEFAULT'); }
 }
 .has-mega:hover > a .mega-chevron, .has-mega:focus-within > a .mega-chevron { transform: rotate(180deg); }
 
+/* Hero seal: turns very slowly (switched off for reduced motion by the rule at the bottom). */
+.seal-spin { animation: seal-spin 36s linear infinite; }
+@keyframes seal-spin { to { transform: rotate(360deg); } }
+
 /* Toast */
-.toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+.toast { transition: opacity 0.3s ease, transform 0.3s ease; }
+
+/* Chat assistant (chat.js). The panel grows out of the launcher corner; messages ease in one by one. */
+.chat-panel {
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
+}
+.chat[data-open] .chat-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+.chat-ico-open, .chat-ico-close { transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.chat-ico-close { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.chat[data-open] .chat-ico-open { opacity: 0; transform: rotate(90deg) scale(0.6); }
+.chat[data-open] .chat-ico-close { opacity: 1; transform: none; }
+@media (max-width: 639px) { .chat[data-open] .chat-launcher { opacity: 0; visibility: hidden; transform: scale(0.8); } }
+.chat-teaser { opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.5s; }
+.chat-teaser[data-show] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.chat[data-open] .chat-teaser { opacity: 0; visibility: hidden; }
+.chat-msg { animation: chat-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.chat-chips { scrollbar-width: none; }
+.chat-chips::-webkit-scrollbar { display: none; }
+.chat-dot { animation: chat-dot 1.2s ease-in-out infinite; }
+.chat-dot:nth-child(2) { animation-delay: 0.15s; }
+.chat-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chat-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

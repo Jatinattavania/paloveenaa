@@ -22,7 +22,7 @@ const img = (name, w, cls, alt = '') =>
 const lineName = (l) => esc(l.name) + (l.size ? ` (size ${esc(l.size)})` : '');
 const sizeTag = (l) => (l.size ? `<p class="text-sm">Size: <span class="font-medium text-ink">${esc(l.size)}</span></p>` : '');
 
-const qtyControl = (l, size = 'sm') => `<div class="inline-flex items-center rounded-md border border-line ${size === 'sm' ? 'h-8' : 'h-10'}">
+const qtyControl = (l, size = 'sm') => `<div class="inline-flex items-center rounded-full border border-line bg-white ${size === 'sm' ? 'h-8' : 'h-10'}">
   <button type="button" class="flex h-full w-8 items-center justify-center text-muted hover:text-brand" data-cart-dec="${esc(l.key)}" aria-label="Decrease quantity of ${lineName(l)}">${I.minus}</button>
   <input type="number" min="1" max="99" value="${l.qty}" class="h-full w-9 bg-transparent text-center text-sm text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none" data-cart-qty="${esc(l.key)}" aria-label="Quantity of ${lineName(l)}">
   <button type="button" class="flex h-full w-8 items-center justify-center text-muted hover:text-brand" data-cart-inc="${esc(l.key)}" aria-label="Increase quantity of ${lineName(l)}">${I.plus}</button>
@@ -30,7 +30,7 @@ const qtyControl = (l, size = 'sm') => `<div class="inline-flex items-center rou
 
 // Size buttons – same markup as sizePicker() in src/templates/components.mjs (keep in sync).
 const SIZE_BTN =
-  'flex h-11 min-w-[3.25rem] cursor-pointer items-center justify-center rounded-md border border-line bg-white px-3 text-sm font-medium text-ink transition hover:border-brand peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:bg-soft peer-disabled:text-muted/60 peer-disabled:line-through peer-disabled:hover:border-line';
+  'flex h-11 min-w-[3.25rem] cursor-pointer items-center justify-center rounded-full border border-line bg-white px-4 text-sm font-medium text-ink transition duration-300 hover:border-brand peer-checked:border-brand peer-checked:bg-brand peer-checked:text-ivory peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:bg-soft peer-disabled:text-taupe/60 peer-disabled:line-through peer-disabled:hover:border-line';
 const RULER = svg('<path d="M3 15.5 15.5 3 21 8.5 8.5 21 3 15.5Z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/>');
 function sizePicker(p) {
   if (!p.sizes?.length) return '';
@@ -68,7 +68,7 @@ export async function renderMiniCart() {
   box.innerHTML = `<ul class="divide-y divide-line">${s.lines
     .map(
       (l) => `<li class="flex gap-4 py-5">
-    <a href="${l.url}" class="w-20 shrink-0">${img(l.image, 400, 'aspect-[3/4] w-full rounded-md object-cover', l.name)}</a>
+    <a href="${l.url}" class="w-20 shrink-0">${img(l.image, 400, 'aspect-[3/4] w-full rounded-2xl object-cover', l.name)}</a>
     <div class="flex min-w-0 flex-1 flex-col">
       <div class="flex items-start justify-between gap-2">
         <a href="${l.url}" class="font-medium text-ink hover:text-brand">${esc(l.name)}</a>
@@ -103,7 +103,7 @@ export async function renderCartPage() {
   if (!root) return;
   const s = await cartSummary();
   if (!s.lines.length) {
-    root.innerHTML = `<div class="rounded-md border-t-[3px] border-brand bg-[#F8F8F8] px-8 py-6 text-ink">Your cart is currently empty.</div>
+    root.innerHTML = `<div class="card px-8 py-10 text-center"><p class="font-serif text-3xl text-ink">Your bag is empty</p><p class="mt-2">Discover pieces made with heritage and heart.</p></div>
     <a href="${link('/shop/')}" class="btn-brand mt-10">Return to shop</a>`;
     return;
   }
@@ -117,7 +117,7 @@ export async function renderCartPage() {
         ${s.lines
           .map(
             (l) => `<tr class="grid grid-cols-[80px_1fr_auto] gap-x-4 gap-y-2 py-5 md:table-row">
-          <td class="row-span-3 md:w-24 md:py-5 md:pr-5"><a href="${l.url}">${img(l.image, 400, 'aspect-[3/4] w-20 rounded-md object-cover', l.name)}</a></td>
+          <td class="row-span-3 md:w-24 md:py-5 md:pr-5"><a href="${l.url}">${img(l.image, 400, 'aspect-[3/4] w-20 rounded-2xl object-cover', l.name)}</a></td>
           <td class="md:py-5"><a href="${l.url}" class="font-medium text-ink hover:text-brand">${esc(l.name)}</a>${sizeTag(l)}<p class="text-sm md:hidden">${money(l.price)}</p></td>
           <td class="hidden md:table-cell md:py-5">${money(l.price)}</td>
           <td class="col-start-2 md:py-5">${qtyControl(l, 'lg')}</td>
@@ -135,8 +135,8 @@ export async function renderCartPage() {
     </form>
     <p class="mt-2 text-sm" data-coupon-status role="status"></p>
   </div>
-  <aside class="h-max rounded-lg bg-soft p-6 md:p-8">
-    <h2 class="mb-4 text-2xl font-medium">Cart totals</h2>
+  <aside class="card h-max p-6 md:p-8 lg:sticky lg:top-28">
+    <h2 class="mb-4 font-serif text-2xl">Order summary</h2>
     ${totalsHtml(s, { withCoupon: true })}
     <a href="${link('/checkout/')}" class="btn-brand mt-6 w-full py-4">Proceed to checkout</a>
     <a href="${link('/shop/')}" class="mt-4 block text-center text-sm text-ink underline underline-offset-4 hover:text-brand">Continue shopping</a>
@@ -156,7 +156,7 @@ export async function renderCheckoutSummary() {
   root.querySelector('[data-checkout-summary]').innerHTML = `<ul class="divide-y divide-line border-b border-line">${s.lines
     .map(
       (l) => `<li class="flex items-center gap-4 py-3">
-      <span class="relative w-14 shrink-0">${img(l.image, 400, 'aspect-[3/4] w-full rounded object-cover', l.name)}<span class="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] text-white">${l.qty}</span></span>
+      <span class="relative w-14 shrink-0">${img(l.image, 400, 'aspect-[3/4] w-full rounded-xl object-cover', l.name)}<span class="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] text-white">${l.qty}</span></span>
       <span class="flex-1 text-ink">${esc(l.name)}${l.size ? `<span class="block text-sm text-muted">Size: ${esc(l.size)}</span>` : ''}</span><span class="text-ink">${money(l.lineTotal)}</span>
     </li>`
     )
@@ -166,13 +166,13 @@ export async function renderCheckoutSummary() {
 
 /* ---------------------------------------------------------------- wishlist page */
 const card = (p) => `<article class="group" data-product-id="${p.id}">
-  <div class="relative overflow-hidden rounded-lg bg-soft">
+  <div class="relative overflow-hidden rounded-[1.75rem] bg-sand">
     <a href="${p.url}" class="block">${img(p.image, 800, 'aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-[1.03]', p.name)}</a>
     <button type="button" class="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shadow hover:text-brand" data-wishlist-remove="${p.id}" aria-label="Remove ${esc(p.name)} from wishlist">${I.close}</button>
   </div>
-  <h3 class="mt-5 text-xl font-normal"><a href="${p.url}" class="hover:text-brand">${esc(p.name)}</a></h3>
-  <p class="mt-1 flex items-baseline gap-2.5">${p.regularPrice > p.price ? `<del class="text-sm">${money(p.regularPrice)}</del>` : ''}<span class="font-medium text-ink">${money(p.price)}</span></p>
-  <button type="button" class="btn-outline mt-4 w-full px-4 py-3" data-add-to-cart="${p.id}" ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button>
+  <h3 class="mt-4 font-serif text-[1.35rem]"><a href="${p.url}" class="hover:text-brand">${esc(p.name)}</a></h3>
+  <p class="mt-1 flex items-baseline gap-2.5"><span class="font-medium text-ink">${money(p.price)}</span>${p.regularPrice > p.price ? `<del class="text-sm text-taupe">${money(p.regularPrice)}</del>` : ''}</p>
+  <button type="button" class="btn-outline mt-4 w-full px-4 py-3" data-add-to-cart="${p.id}" ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to bag' : 'Sold out'}</button>
 </article>`;
 
 export async function renderWishlistPage() {
@@ -196,24 +196,24 @@ export async function renderQuickView(id) {
   }
   const imgs = [p.image, ...p.gallery];
   body.innerHTML = `<div class="grid md:grid-cols-2">
-  <div class="bg-soft" data-gallery>
+  <div class="bg-sand" data-gallery>
     <div class="relative">${imgs.map((n, i) => `<div class="${i ? 'absolute inset-0 opacity-0' : ''} transition-opacity duration-300" data-main="${i}">${img(n, 800, 'aspect-[3/4] w-full object-cover', i ? '' : p.name)}</div>`).join('')}</div>
     ${imgs.length > 1 ? `<div class="no-scrollbar flex gap-2 overflow-x-auto p-3">${imgs.map((n, i) => `<button type="button" class="w-14 shrink-0 overflow-hidden rounded ring-brand aria-[current=true]:ring-2" data-thumb="${i}" aria-label="Show image ${i + 1}"${i ? '' : ' aria-current="true"'}>${img(n, 400, 'aspect-[3/4] w-full object-cover')}</button>`).join('')}</div>` : ''}
   </div>
   <div class="flex flex-col p-6 md:p-10">
-    <p class="text-sm uppercase tracking-[0.15em] text-brand">${esc(p.categories.join(', '))}</p>
-    <h2 class="mt-2 text-3xl font-medium">${esc(p.name)}</h2>
+    ))}</p>', '))}</p>
+    <h2 class="mt-3 font-serif text-4xl">${esc(p.name)}</h2>
     <p class="mt-4 flex items-baseline gap-3 text-2xl">${p.regularPrice > p.price ? `<del class="text-base text-muted">${money(p.regularPrice)}</del>` : ''}<span class="font-medium text-ink">${money(p.price)}</span></p>
     <form class="mt-8 space-y-4" data-product-form="${p.id}" novalidate>
       ${sizePicker(p)}
-      <div class="inline-flex items-center rounded-md border-2 border-brand" data-qty>
+      <div class="inline-flex items-center rounded-full border border-line bg-white" data-qty>
         <button type="button" class="flex h-11 w-11 items-center justify-center text-muted hover:text-brand" data-qty-dec aria-label="Decrease quantity">${I.minus}</button>
         <input name="qty" type="number" min="1" max="99" value="1" aria-label="Quantity" class="h-11 w-12 bg-transparent text-center text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none">
         <button type="button" class="flex h-11 w-11 items-center justify-center text-muted hover:text-brand" data-qty-inc aria-label="Increase quantity">${I.plus}</button>
       </div>
       <button type="submit" class="btn-brand w-full py-4" ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button>
     </form>
-    <a href="${p.url}" class="mt-6 text-ink underline underline-offset-4 hover:text-brand">View full details</a>
+    <a href="${p.url}" class="link-eyebrow mt-6">View full details →</a>
   </div>
 </div>`;
 }

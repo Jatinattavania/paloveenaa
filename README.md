@@ -37,6 +37,15 @@ Without dev mode:
 - Each product has `"sizes"` (e.g. `["XS","S","M","L","XL","XXL"]`) and `"soldOutSizes"` (e.g. `["XXL"]`, which shows that size greyed out).
 - The `"sizeChart"` section at the top holds the measurements in inches (cm is calculated automatically) and the "How to measure" tips. It's a standard Indian women's ethnic-wear chart, so adjust it to your garments.
 
+**Turning sections on/off:** `src/data/settings.json` → `"features"`.
+- `"journal": false` hides the Journal everywhere: the `/blog/` pages, the menu and footer links, and the home-page section. The posts (`blog.json`) and templates are kept, so set it to `true` to bring it back.
+- `"chatbot": true` shows the chat assistant ("Need help?" button, bottom-right on every page).
+
+**Chat assistant questions & answers:** `src/data/chatbot.json`.
+- Each topic has a short button label (`chip`), the `question`, `keywords` customers might type, the `answer` and optional `links`. Small spelling mistakes are matched automatically.
+- Asking for a style ("do you have lehenga?") lists the matching products automatically; extra words for each style go in `styleWords`.
+- It all runs in the visitor's browser. Nothing they type is sent or stored on a server, and the conversation is kept only for their current visit.
+
 **To add a product:** put its photos in `src/images/products/` (e.g. `IMG_3001.jpg`), run `npm run images`, then add an entry to `src/data/products.json` (copy an existing one and change `id`, `slug`, `name`, prices, `categories`, `image`, `gallery`). Run `npm run build`.
 
 ## Orders, contact form and newsletter
@@ -60,6 +69,7 @@ Pages: `/register/` (create account), `/login/` and `/account/` (the person icon
 - **Sign in:** two tabs, **Email & password** (with "Forgot password?") or **Mobile OTP**. Both open the same account once the mobile is verified.
 
 This uses **Firebase Authentication** (Google). Passwords are hashed and checked only on Firebase's servers. SMS codes are generated and verified there too, and Firebase manages the sessions. Until it's configured, the pages show "Login is being set up".
+Password-reset emails are not delivered by the local Firebase Auth Emulator: it prints the reset link in the terminal where the emulator is running. The site uses the configured Firebase project by default; only add the `firebase.emulator.auth` setting in `src/data/settings.json` when intentionally testing against the emulator.
 
 ### One-time setup (about 15 minutes)
 
@@ -111,12 +121,18 @@ Note: login currently identifies the customer. It doesn't unlock any private dat
   - **Dashboard:** new / to pack / to ship counts, today's orders and, for the owner only, sales.
   - **Orders:** live list with status tabs and search. The order panel has the customer, address, items with sizes, a price check, the next step (Confirm → Packed → Shipped with courier and tracking → Delivered), cancel with a reason, an internal note, the timeline and a printable slip.
   - **Customers** and **Team & access**.
-- **Who has access:** set in `src/data/admins.json`. This file is private and not uploaded to GitHub. After editing it, run `npm run deploy:rules`. People sign in with those emails, and the email must be verified.
+- **Who has access:**
+  - **Team members:** an owner adds them in the admin panel (**＋ Add team member** button, or *Team & access*) with their Gmail and a role. They sign in on the website with that email (creating an account if needed) and verify it.
+    - **Owner:** everything, including sales figures and the team.
+    - **Staff:** handles orders and sees customers.
+    - **Viewer:** sees orders and customers but can't change anything.
+  - **Main owners:** listed in `src/data/admins.json` (private, not uploaded to GitHub). They can't be removed from the panel, so nobody can be locked out. After editing this file or `src/firestore.rules`, run `npm run deploy:rules -- --project otp-c2f2a`.
+  - Every role must sign in with a verified email.
 - **Security:** `src/firestore.rules` decides what each person can read or change:
   - customers only see their own orders;
   - nobody can fake a status, payment or history;
   - one mobile number per account;
-  - only the listed owner and staff can see all orders.
+  - only the team can see all orders, and only owners can change the team.
 - **Free-plan limitation:** orders are written by the customer's browser, so the admin panel compares every order with the current price list and shows a red ⚠ if it doesn't match. On the Blaze plan this moves to server code.
 - **SMS verification at sign-up:** turn it on with `"requirePhoneVerification": true` in `settings.json`, once on Blaze.
 

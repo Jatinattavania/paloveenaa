@@ -11,13 +11,14 @@ export function admin(ctx) {
     <div class="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4">
       <a href="/" class="flex items-center gap-3" title="View store">
         <img src="${IMG}/brand/logo-240.webp" width="80" height="44" alt="Paloveenaa" class="h-10 w-auto">
-        <span class="text-xs font-medium uppercase tracking-[0.25em] text-ink">Admin</span>
+        <span class="hidden text-xs font-medium uppercase tracking-[0.25em] text-ink sm:inline">Admin</span>
       </a>
       <div class="flex items-center gap-3 text-sm" data-admin-user hidden>
-        <span class="hidden text-ink md:inline" data-admin-who></span>
+        <button type="button" class="whitespace-nowrap rounded-md border border-brand px-3 py-2 text-xs font-medium text-brand hover:bg-brand hover:text-white" data-add-member-shortcut hidden aria-label="Add team member">＋ <span class="sm:hidden">Team</span><span class="hidden sm:inline">Add team member</span></button>
+        <span class="hidden text-ink lg:inline" data-admin-who></span>
         <span class="rounded bg-brand-light px-2 py-0.5 text-xs font-medium text-brand" data-admin-role></span>
         <a href="/" class="hidden underline underline-offset-2 sm:inline">View store</a>
-        <button type="button" class="rounded-md bg-ink px-3 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white hover:bg-brand" data-admin-signout>Sign out</button>
+        <button type="button" class="whitespace-nowrap rounded-md bg-ink px-3 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white hover:bg-brand" data-admin-signout>Sign out</button>
       </div>
     </div>
     <nav class="mx-auto max-w-[1400px] px-4" data-admin-nav hidden>

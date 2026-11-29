@@ -6,7 +6,7 @@ import config from './config.js';
 import { app, auth, configured, link, emulators, currentUser } from './fb.js';
 import { signOut, reload } from '../vendor/firebase-13.1.0/firebase-auth.js';
 import {
-  getFirestore, connectFirestoreEmulator, collection, query, orderBy, limit, onSnapshot, doc, getDoc, getDocs, updateDoc, serverTimestamp, Timestamp,
+  getFirestore, connectFirestoreEmulator, collection, query, orderBy, limit, onSnapshot, doc, getDoc, getDocs, updateDoc, setDoc, deleteDoc, serverTimestamp, Timestamp,
 } from '../vendor/firebase-13.1.0/firebase-firestore.js';
 
 if (window.top !== window.self) {
@@ -36,8 +36,16 @@ const ORDER_TABS = ['all', 'new', 'confirmed', 'packed', 'shipped', 'delivered',
 const badge = (s) => `<span class="inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${STATUS[s]?.cls || 'bg-soft'}">${esc(STATUS[s]?.label || s)}</span>`;
 const CANCEL_REASONS = ['Customer asked to cancel', 'Out of stock', 'Could not reach customer', 'Delivery address not serviceable', 'Suspected fake order', 'Other'];
 
+// Team roles. The database rules enforce these; the panel only hides what a role can't do.
+const ROLES = {
+  owner: { label: 'Owner', desc: 'Everything, including sales figures and adding or removing team members.' },
+  staff: { label: 'Staff', desc: 'Handle orders: confirm, pack, ship, cancel, add tracking and notes. Sees customers.' },
+  viewer: { label: 'Viewer', desc: 'Can see orders and customers, but can’t change anything.' },
+};
+
 let db;
 let me = { email: '', role: '' };
+let team = null; // team members added in the panel (owners only can load this)
 let orders = [];
 let customers = null;
 let catalog = [];
@@ -274,30 +282,142 @@ function renderCustomerPanel() {
   </div>`;
 }
 
+/* ------------------------------------------------------------------ team & access */
+const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/; // same check as the database rules
+const field = 'mt-1 w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm text-ink focus:border-brand focus:outline-none';
+const roleOptions = (selected) => Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${r.label}</option>`).join('');
+let focusTeamEmail = false;
+
+async function loadTeam() {
+  const snap = await getDocs(collection(db, 'team'));
+  team = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.id.localeCompare(b.id));
+}
+
 function renderTeam() {
   const el = $('[data-view="team"]');
-  const row = (what, staff, owner) => `<tr><td class="py-2.5 pr-3">${what}</td><td class="py-2.5 pr-3 text-center">${staff ? '✅' : '—'}</td><td class="py-2.5 text-center">${owner ? '✅' : '—'}</td></tr>`;
-  el.innerHTML = `<h1 class="mb-5 text-2xl font-medium">Team &amp; access</h1>
-  <div class="grid gap-6 lg:grid-cols-2">
-    <div class="rounded-lg bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-medium">You</h2>
-      <p class="mt-2 text-sm">Signed in as <span class="font-medium text-ink">${esc(me.email)}</span> · <span class="font-medium text-brand">${me.role === 'owner' ? 'Owner' : 'Staff'}</span></p>
-      <h2 class="mt-6 text-lg font-medium">Adding or removing people</h2>
-      <p class="mt-2 text-sm">For security, access isn’t changed from this screen. The owner and staff emails are kept in a private file (<code>src/data/admins.json</code>) and applied to the database’s security rules with <code>npm run deploy:rules</code>. Each person signs in with that email and must have verified it.</p>
-    </div>
-    <div class="rounded-lg bg-white p-6 shadow-sm">
-      <h2 class="mb-3 text-lg font-medium">What each role can do</h2>
-      <table class="w-full text-left text-sm"><thead class="border-b border-line text-xs uppercase tracking-[0.1em] text-ink"><tr><th class="py-2 pr-3 font-medium"></th><th class="py-2 pr-3 text-center font-medium">Staff</th><th class="py-2 text-center font-medium">Owner</th></tr></thead>
+  const isOwner = me.role === 'owner';
+  if (isOwner && !team) {
+    el.innerHTML = '<p class="py-8 text-center">Loading team…</p>';
+    loadTeam().then(renderTeam, () => (el.innerHTML = '<p class="py-8 text-center text-red-700">Couldn’t load the team. Please reload the page.</p>'));
+    return;
+  }
+  const yes = (on) => `<td class="py-2.5 text-center">${on ? '✅' : '—'}</td>`;
+  const can = (what, viewer, staff, owner) => `<tr><td class="py-2.5 pr-3">${what}</td>${yes(viewer)}${yes(staff)}${yes(owner)}</tr>`;
+
+  const addForm = `<form class="rounded-lg bg-white p-6 shadow-sm" data-team-form novalidate>
+      <h2 class="text-lg font-medium text-ink">Add a team member</h2>
+      <p class="mt-1 text-sm">Enter their Gmail and choose what they can do. They then sign in on the website with that email (creating an account if they don’t have one), confirm the email, and the admin panel opens for them.</p>
+      <div class="mt-4 grid gap-3 sm:grid-cols-[1.3fr_1fr_150px]">
+        <label class="text-sm">Gmail address<input type="email" name="email" required maxlength="254" autocomplete="off" placeholder="name@gmail.com" class="${field}" data-team-email></label>
+        <label class="text-sm">Name <span class="text-xs">(optional)</span><input type="text" name="name" maxlength="60" autocomplete="off" placeholder="e.g. Riya – packing" class="${field}"></label>
+        <label class="text-sm">Role<select name="role" class="${field}">${roleOptions('staff')}</select></label>
+      </div>
+      <button type="submit" class="mt-4 rounded-md bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-ink disabled:opacity-60">＋ Add member</button>
+    </form>`;
+
+  const members = isOwner ? `<div class="rounded-lg bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-medium text-ink">Team members <span class="text-sm font-normal">(${team.length})</span></h2>
+      ${team.length ? `<ul class="mt-3 divide-y divide-line">${team.map((m) => `<li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-medium text-ink">${esc(m.name || m.id)}${m.id === me.email ? ' <span class="text-xs font-normal">(you)</span>' : ''}</p>
+          <p class="truncate text-xs">${m.name ? `${esc(m.id)} · ` : ''}added by ${esc(m.addedBy || '—')} · ${esc(fmt(m.addedAt, false))}</p>
+        </div>
+        <label class="sr-only" for="role-${esc(m.id)}">Role for ${esc(m.id)}</label>
+        <select id="role-${esc(m.id)}" class="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" data-team-role="${esc(m.id)}">${roleOptions(m.role)}</select>
+        <button type="button" class="rounded-md border border-red-700 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60" data-team-remove="${esc(m.id)}">Remove</button>
+      </li>`).join('')}</ul>` : '<p class="mt-2 text-sm">No team members yet. Add someone above.</p>'}
+      <p class="mt-4 text-xs">The main owners (set up when the site was built) aren’t listed here and can’t be removed from this screen, so you can never be locked out.</p>
+    </div>` : '';
+
+  const notOwner = `<div class="rounded-lg bg-white p-6 shadow-sm"><h2 class="text-lg font-medium text-ink">Adding people</h2><p class="mt-2 text-sm">Only owners can add or remove team members. Ask an owner if someone needs access.</p></div>`;
+
+  el.innerHTML = `<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-medium">Team &amp; access</h1>
+    <p class="text-sm">Signed in as <span class="font-medium text-ink">${esc(me.email)}</span> · <span class="font-medium text-brand">${ROLES[me.role].label}</span></p>
+  </div>
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div class="min-w-0 space-y-6">${isOwner ? addForm + members : notOwner}</div>
+    <div class="min-w-0 overflow-x-auto rounded-lg bg-white p-6 shadow-sm">
+      <h2 class="mb-3 text-lg font-medium text-ink">What each role can do</h2>
+      <table class="w-full text-left text-sm"><thead class="border-b border-line text-xs uppercase tracking-[0.1em] text-ink"><tr><th class="py-2 pr-3 font-medium"></th><th class="px-2 py-2 text-center font-medium">Viewer</th><th class="px-2 py-2 text-center font-medium">Staff</th><th class="px-2 py-2 text-center font-medium">Owner</th></tr></thead>
       <tbody class="divide-y divide-line">
-        ${row('See all orders and customer details', 1, 1)}
-        ${row('Confirm, pack, ship, deliver orders; add tracking', 1, 1)}
-        ${row('Cancel orders (before shipping)', 1, 1)}
-        ${row('Internal notes, packing slips', 1, 1)}
-        ${row('Sales figures and customer spend', 0, 1)}
-        ${row('Payments, refunds, prices, staff (coming next)', 0, 1)}
+        ${can('See orders and customer details', 1, 1, 1)}
+        ${can('Confirm, pack, ship, deliver; add tracking', 0, 1, 1)}
+        ${can('Cancel orders, internal notes', 0, 1, 1)}
+        ${can('Sales figures and customer spend', 0, 0, 1)}
+        ${can('Add or remove team members', 0, 0, 1)}
       </tbody></table>
+      <dl class="mt-4 space-y-2 text-xs">${Object.values(ROLES).map((r) => `<div><dt class="inline font-medium text-ink">${r.label}:</dt> <dd class="inline">${esc(r.desc)}</dd></div>`).join('')}</dl>
     </div>
   </div>`;
+  if (focusTeamEmail) {
+    focusTeamEmail = false;
+    $('[data-team-email]', el)?.focus();
+  }
+}
+
+async function saveMember(email, role, name) {
+  await setDoc(doc(db, 'team', email), { email, role, name: String(name || '').trim().slice(0, 60), addedBy: me.email, addedAt: serverTimestamp() });
+}
+
+// Add a member
+document.addEventListener('submit', async (e) => {
+  const form = e.target.closest('[data-team-form]');
+  if (!form) return;
+  e.preventDefault();
+  const email = form.email.value.trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) { toast('Please enter a valid email address'); form.email.focus(); return; }
+  const btn = $('[type=submit]', form);
+  btn.disabled = true;
+  const existing = team?.find((m) => m.id === email);
+  try {
+    await saveMember(email, form.role.value, form.name.value || existing?.name);
+    toast(`${existing ? 'Updated' : 'Added'} ${email} as ${ROLES[form.role.value].label}`);
+    team = null;
+    renderTeam();
+  } catch {
+    btn.disabled = false;
+    toast('Couldn’t save. If this email is a main owner it already has full access; otherwise please try again.');
+  }
+});
+
+// Change a member's role
+document.addEventListener('change', async (e) => {
+  const sel = e.target.closest('[data-team-role]');
+  if (!sel) return;
+  const email = sel.dataset.teamRole;
+  const m = team?.find((x) => x.id === email);
+  if (!m) return;
+  if (email === me.email && sel.value !== 'owner' && !confirm('You’re changing your own role. You’ll lose owner access. Continue?')) { sel.value = m.role; return; }
+  sel.disabled = true;
+  try {
+    await saveMember(email, sel.value, m.name);
+    toast(`${m.name || email} is now ${ROLES[sel.value].label}`);
+    if (email === me.email) { location.reload(); return; }
+    team = null;
+    renderTeam();
+  } catch {
+    sel.value = m.role;
+    sel.disabled = false;
+    toast('Couldn’t change the role. Please try again.');
+  }
+});
+
+async function removeMember(email, btn) {
+  const m = team?.find((x) => x.id === email);
+  const who = m?.name ? `${m.name} (${email})` : email;
+  if (!confirm(email === me.email ? 'Remove yourself from the team? You’ll lose access to the admin panel.' : `Remove ${who} from the team? They’ll lose access to the admin panel.`)) return;
+  btn.disabled = true;
+  try {
+    await deleteDoc(doc(db, 'team', email));
+    toast(`${who} removed`);
+    if (email === me.email) { location.reload(); return; }
+    team = null;
+    renderTeam();
+  } catch {
+    btn.disabled = false;
+    toast('Couldn’t remove this member. Please try again.');
+  }
 }
 
 function render() {
@@ -356,8 +476,9 @@ function renderPanel() {
   if (!o) return closePanel();
   const c = o.customer || {};
   const issues = priceIssues(o);
-  const next = NEXT[o.status];
-  const canCancel = ['new', 'confirmed', 'packed'].includes(o.status);
+  const canEdit = me.role !== 'viewer';
+  const next = canEdit && NEXT[o.status];
+  const canCancel = canEdit && ['new', 'confirmed', 'packed'].includes(o.status);
   const phoneDigits = String(c.phone || '').replace(/\D/g, '').slice(-10);
   panel.innerHTML = `
   <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-6 py-4 print:static">
@@ -421,9 +542,11 @@ function renderPanel() {
     </section>` : ''}
 
     <section class="print:hidden">
-      <h3 class="mb-2 font-medium text-ink">Internal note <span class="text-xs font-normal">(only owner &amp; staff see this)</span></h3>
-      <textarea class="w-full rounded-md border border-line px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" rows="3" maxlength="1000" data-note>${esc(o.adminNote || '')}</textarea>
-      <button type="button" class="mt-2 rounded-md bg-ink px-4 py-2 text-sm text-white hover:bg-brand" data-save-note>Save note</button>
+      <h3 class="mb-2 font-medium text-ink">Internal note <span class="text-xs font-normal">(only the team sees this)</span></h3>
+      ${canEdit
+        ? `<textarea class="w-full rounded-md border border-line px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" rows="3" maxlength="1000" data-note>${esc(o.adminNote || '')}</textarea>
+      <button type="button" class="mt-2 rounded-md bg-ink px-4 py-2 text-sm text-white hover:bg-brand" data-save-note>Save note</button>`
+        : `<p class="rounded-md bg-soft p-3 text-sm text-ink">${esc(o.adminNote || 'No note.')}</p><p class="mt-2 text-xs">You have view-only access.</p>`}
     </section>
 
     <section class="print:hidden">
@@ -447,7 +570,9 @@ document.addEventListener('click', async (e) => {
   const t = e.target.closest('button, a, tr, [data-panel-overlay]');
   if (!t) return;
   const d = t.dataset;
-  if (d.adminTab) { view = d.adminTab; render(); return; }
+  if (d.adminTab) { view = d.adminTab; if (view === 'team') team = null; render(); return; }
+  if ('addMemberShortcut' in d) { view = 'team'; team = null; focusTeamEmail = true; render(); return; }
+  if (d.teamRemove) { await removeMember(d.teamRemove, t); return; }
   if (d.gotoOrders) { view = 'orders'; orderTab = d.gotoOrders; render(); return; }
   if (d.orderTab) { orderTab = d.orderTab; renderOrders(); return; }
   if (d.openOrder) { openPanel(d.openOrder); return; }
@@ -516,8 +641,9 @@ async function canRead(path) {
   try {
     await getDoc(doc(db, ...path));
     return true;
-  } catch {
-    return false;
+  } catch (err) {
+    if (err?.code === 'permission-denied') return false;
+    throw err;
   }
 }
 
@@ -537,16 +663,26 @@ async function start() {
   if (!user.emailVerified) {
     return gate(`<h1 class="text-2xl font-medium">Verify your email first</h1><p class="mt-2 text-sm">For security, the admin panel only opens for verified emails. Open the link we emailed to <b>${esc(user.email || '')}</b> (check spam), then reload this page.</p><a href="${link('/account/')}" class="btn-outline mt-6 w-full">Go to my account to resend it</a>`);
   }
-  me = { email: (user.email || '').toLowerCase(), role: (await canRead(['_access', 'owner'])) ? 'owner' : (await canRead(['_access', 'staff'])) ? 'staff' : '' };
+  let role = '';
+  try {
+    role = (await canRead(['_access', 'owner'])) ? 'owner'
+      : (await canRead(['_access', 'staff'])) ? 'staff'
+      : (await canRead(['_access', 'viewer'])) ? 'viewer' : '';
+  } catch (err) {
+    console.error('Unable to verify admin access with Firestore:', err);
+    return gate('<h1 class="text-2xl font-medium">Couldn’t verify access</h1><p class="mt-2 text-sm">The admin panel couldn’t contact Firestore. Check that Firestore is enabled for this Firebase project and that its security rules are deployed, then reload.</p>');
+  }
+  me = { email: (user.email || '').toLowerCase(), role };
   if (!me.role) {
-    return gate(`<h1 class="text-2xl font-medium">No access</h1><p class="mt-2 text-sm">The account <b>${esc(user.email || '')}</b> doesn’t have access to the admin panel.</p><div class="mt-6 grid gap-3"><a href="${link('/')}" class="btn-brand">Go to the store</a><button type="button" class="btn-outline" data-admin-signout>Sign out</button></div>`);
+    return gate(`<h1 class="text-2xl font-medium">No access</h1><p class="mt-2 text-sm">The account <b>${esc(user.email || '')}</b> hasn’t been added to the team. Ask an owner to add this email under <b>Team &amp; access</b> in the admin panel, then reload this page.</p><div class="mt-6 grid gap-3"><a href="${link('/')}" class="btn-brand">Go to the store</a><button type="button" class="btn-outline" data-admin-signout>Sign out</button></div>`);
   }
 
   $('[data-admin-gate]').hidden = true;
   $('[data-admin-user]').hidden = false;
   $('[data-admin-nav]').hidden = false;
   $('[data-admin-who]').textContent = user.email;
-  $('[data-admin-role]').textContent = me.role === 'owner' ? 'Owner' : 'Staff';
+  $('[data-admin-role]').textContent = ROLES[me.role].label;
+  $('[data-add-member-shortcut]').hidden = me.role !== 'owner';
 
   catalog = await fetch(link('/assets/data/products.json')).then((r) => r.json()).catch(() => []);
   render();
@@ -567,4 +703,7 @@ async function start() {
   );
 }
 
-start().catch(() => gate('<p class="text-red-700">Something went wrong loading the admin panel. Please reload.</p>'));
+start().catch((err) => {
+  console.error('Unable to load admin panel:', err);
+  gate('<p class="text-red-700">Couldn’t load the admin panel. Check the browser console and Firebase setup, then reload.</p>');
+});

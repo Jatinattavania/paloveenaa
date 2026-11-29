@@ -140,6 +140,26 @@ document.addEventListener('click', async (e) => {
   if (d.chartTab) { showChartTab(t.closest('dialog'), d.chartTab); return; }
   if (d.unit) { setUnit(t.closest('dialog'), d.unit); return; }
 
+  // "Customise order" → WhatsApp: add the size/quantity already picked and this page's address to the message.
+  if ('waCustomise' in d && t.href.startsWith('https://wa.me/')) {
+    const form = t.closest('form');
+    const size = form?.querySelector('input[name=size]:checked')?.value;
+    const qty = Number(form?.qty?.value) || 1;
+    const url = new URL(t.href);
+    url.searchParams.set('text', [`Hi ${config.siteName}, I'd like to customise "${d.waCustomise}".`,
+      size ? `Size: ${size}` : '', qty > 1 ? `Quantity: ${qty}` : '', location.origin + location.pathname].filter(Boolean).join('\n'));
+    t.href = url.toString();
+    return; // the link itself opens WhatsApp
+  }
+
+  // Offer code: tap to copy it.
+  if (d.copy) {
+    const label = t.querySelector('[data-copy-label]');
+    try { await navigator.clipboard.writeText(d.copy); if (label) label.textContent = 'Copied ✓'; } catch { if (label) label.textContent = 'Use it in your bag'; }
+    setTimeout(() => label && (label.textContent = 'Tap to copy'), 2500);
+    return;
+  }
+
   if (d.addToCart) { addToCart(d.addToCart); return; }
   if (d.buyNow) {
     const form = $(`[data-product-form="${d.buyNow}"]`);
@@ -295,7 +315,8 @@ function initSort() {
   const grid = $('[data-grid]');
   if (!select || !grid) return;
   select.addEventListener('change', () => {
-    const items = [...grid.children];
+    const items = [...grid.querySelectorAll(':scope > [data-sort-index]')];
+    const tiles = [...grid.querySelectorAll(':scope > [data-slot]')]; // editorial tiles keep their position
     const by = {
       latest: (a, b) => a.dataset.sortIndex - b.dataset.sortIndex,
       'price-asc': (a, b) => a.dataset.sortPrice - b.dataset.sortPrice || a.dataset.sortIndex - b.dataset.sortIndex,
@@ -303,7 +324,20 @@ function initSort() {
       name: (a, b) => a.dataset.sortName.localeCompare(b.dataset.sortName, undefined, { numeric: true }),
     }[select.value];
     items.sort(by).forEach((el) => grid.appendChild(el));
+    tiles.forEach((tile) => grid.insertBefore(tile, grid.querySelectorAll(':scope > [data-sort-index]')[Number(tile.dataset.slot)] || null));
   });
+
+  // 3 or 4 pieces per row (desktop), remembered for this visitor.
+  const views = $$('[data-view]');
+  const setView = (n) => {
+    grid.toggleAttribute('data-dense', n === '4');
+    views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === n)));
+  };
+  views.forEach((b) => b.addEventListener('click', () => {
+    setView(b.dataset.view);
+    try { localStorage.setItem('pv-grid', b.dataset.view); } catch { /* private mode */ }
+  }));
+  try { const saved = localStorage.getItem('pv-grid'); if (saved) setView(saved); } catch { /* private mode */ }
 }
 
 /* ------------------------------------------------------------------ forms */
@@ -364,6 +398,45 @@ async function submitNewsletter(e, form) {
 }
 
 /* Checkout, order confirmation and 'My orders' live in orders.js (loaded only on those pages). */
+
+/* ------------------------------------------------------------------ subtle page interactions */
+// Header: soft frosted background once the page scrolls.
+// Collections index (home): hovering or focusing a collection brings its photo into the arch.
+$$('[data-coll]').forEach((root) => {
+  const items = $$('[data-coll-item]', root);
+  const imgs = $$('[data-coll-img]', root);
+  const show = (i) => {
+    items.forEach((el) => el.toggleAttribute('data-active', el.dataset.collItem === i));
+    imgs.forEach((el) => {
+      const on = el.dataset.collImg === i;
+      el.classList.toggle('opacity-0', !on);
+      el.classList.toggle('scale-[1.04]', !on);
+    });
+  };
+  items.forEach((el) => ['mouseenter', 'focus'].forEach((ev) => el.addEventListener(ev, () => show(el.dataset.collItem))));
+});
+
+const siteHeader = $('[data-site-header]');
+if (siteHeader) {
+  const onScroll = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+// Announcement bar: one message at a time, gently cross-fading.
+const announce = $('[data-announce]');
+if (announce && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const msgs = $$('[data-msg]', announce);
+  let shown = 0;
+  if (msgs.length > 1) {
+    setInterval(() => {
+      if (document.hidden) return;
+      msgs[shown].setAttribute('aria-hidden', 'true');
+      shown = (shown + 1) % msgs.length;
+      msgs[shown].removeAttribute('aria-hidden');
+    }, 4500);
+  }
+}
 
 /* ------------------------------------------------------------------ boot */
 function refresh() {

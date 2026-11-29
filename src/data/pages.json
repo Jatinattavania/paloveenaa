@@ -1,76 +1,114 @@
 {
+  "_help": "Text and images for the site's pages. Images are product photo names from src/images/products (e.g. IMG_2652). Brand story copy comes from the Paloveena brand mockups – review the wording with the founders.",
+
+  "brand": {
+    "tagline": "Where grace meets style",
+    "nameStory": "A name created from Palak + Loveena, carrying softness, femininity, and identity."
+  },
+
   "home": {
-    "slides": [
-      { "image": "banner-1", "alt": "Elevate your everyday style – shop the collection", "link": "/shop/" },
-      { "image": "banner-2", "alt": "Elegance in every thread – shop the collection", "link": "/shop/" },
-      { "image": "banner-3", "alt": "Paloveenaa new collection", "link": "/shop/" },
-      { "image": "banner-4", "alt": "Redefine your wardrobe – feel beautiful every day", "link": "/shop/" },
-      { "image": "banner-5", "alt": "Paloveenaa festive collection", "link": "/shop/" }
+    "hero": {
+      "eyebrow": "A legacy of women, craft, and grace",
+      "title": "Heritage artistry, reimagined for the modern woman.",
+      "text": "Paloveenaa is a mother-in-law and daughter-in-law led clothing label rooted in emotion, tradition, and timeless style. Born from the journey of Kaaj Button and inspired by the women who shaped it, the brand brings old crafts, prints, and embroideries into elegant, contemporary silhouettes.",
+      "primary": { "text": "Shop Collection", "link": "/shop/" },
+      "secondary": { "text": "Discover Our Story", "link": "/about/" },
+      "_images": "Three photos in arches under the headline: left, centre (largest), right.",
+      "images": ["IMG_2690", "IMG_2652", "IMG_2759"],
+      "seal": "Handcrafted with grace · Paloveenaa · "
+    },
+
+    "ribbon": ["Warli-inspired art", "Block printing", "Zari work", "Patchwork", "Thread work", "Embroidery", "Revived traditional motifs", "Modern heritage silhouettes"],
+
+    "collections": {
+      "eyebrow": "Collections",
+      "title": "Original collections crafted with grace",
+      "text": "As Paloveenaa grows, the brand moves beyond individual pieces into signature collections, curated fabrics, and a distinct visual identity.",
+      "_items": "Each collection gets its own page at /collections/<slug>/. Its pieces are every product in the listed categories – or list exact product ids instead, e.g. products: [1, 4, 7].",
+      "items": [
+        { "title": "The Heirloom Edit", "text": "Heritage-inspired silhouettes with refined detailing for modern wardrobes.", "image": "IMG_2629", "slug": "the-heirloom-edit", "categories": ["lehenga"] },
+        { "title": "Threads of Grace", "text": "Soft femininity, handcrafted accents, and timeless elegance in every piece.", "image": "IMG_2701", "slug": "threads-of-grace", "categories": ["anarkali"] },
+        { "title": "Revival by Paloveenaa", "text": "Old prints, traditional motifs, and intricate embroidery reimagined for today.", "image": "IMG_2642", "slug": "revival-by-paloveenaa", "categories": ["coord-sets"] }
+      ]
+    },
+
+    "latest": { "eyebrow": "New in", "title": "Freshly finished pieces" },
+    "categories": { "eyebrow": "Shop by style", "title": "Find your silhouette" },
+    "journal": { "eyebrow": "Journal", "title": "Notes on style & craft" }
+  },
+
+  "story": {
+    "eyebrow": "Our story",
+    "title": "From Kaaj Button to Paloveenaa",
+    "chapters": [
+      { "label": "The beginning", "title": "Kaaj Button", "text": "Before Paloveenaa, there was <b>Kaaj Button</b> — the beginning of a heartfelt journey in handcrafted clothing, lovingly named by the founder’s mother. It was where the love for embroidered shirts, kurtas, and thoughtfully detailed pieces first took shape." },
+      { "label": "A larger dream", "title": "A language of its own", "text": "Over time, that love grew into a larger dream: to build a label with its own collections, its own fabrics, and its own design language — one that could honour heritage while speaking to the modern woman." },
+      { "label": "Today", "title": "Paloveenaa", "text": "Paloveenaa came to life with the support of family, especially a mother-in-law and daughter-in-law duo, both deeply drawn to the beauty and intricacies of clothing. What began as a waiting dream has now found its time." }
     ],
-    "latestProducts": {
-      "title": "Latest Products",
-      "text": "Nulla tincidunt convallis bibendum. Sed egestas, nisi purus vestibulum augue, at iaculis."
+    "legacy": "Kaaj Button, lovingly named by the founder’s mother, was the first chapter. Paloveenaa is its next, more expansive expression.",
+    "image": "IMG_2689",
+    "teaserImage": "IMG_2700",
+    "inset": { "image": "IMG_2652", "focus": "50% 80%", "zoom": 2.2, "label": "Detail · embroidered border" },
+    "name": {
+      "eyebrow": "The name",
+      "parts": ["Palak", "Loveena"],
+      "result": "Paloveenaa",
+      "text": "A name created from Palak + Loveena, carrying softness, femininity, and identity."
     },
-    "brandStory": {
-      "image": "IMG_2700",
-      "title": "Our Brand Story",
-      "text": "Nunc vehicula quam semper odio varius tincidunt. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices po suere cubilia curae; Proin luctus quam neque, vitae porta dui porta vel. Morbi eu nibh auctor, blandit erat cursus, venenatis nibh. Donec semper tellus non magna lacinia, at condimentum dui tincidunt. Cras malesuada, sem vel luc tus consequat, diam massa imperdiet arcu, a ultricies nibh mi vel dui. Nunc eget tempor neque, ique lectus.",
-      "button": { "text": "View Full Story", "link": "/about/" }
-    },
-    "categories": {
-      "title": "Browse Categories",
-      "button": { "text": "View All", "link": "/shop/" }
-    },
-    "lookbook": [
-      { "title": "Outfits That Make You Shine", "text": "At imperdiet dui accumsan sit amet. Eros in cursus turpis massa. Dui id ornare arcu odio ut. Cras fermentum odio eu feugiat pretium sit amet facilisis magna.", "image": "IMG_2689", "button": "Shop Collection", "link": "/shop/" },
-      { "title": "Find Recent Trending Brands", "text": "Aliquam Nulla tincidunt convallis bibendum. Duis sed risus suscipit justo maximus pulvinar. Integer neque felis, egestas a euismod in, pulvinar et nisl Aliquam ullam.", "image": "IMG_2621", "button": "Shop Collection", "link": "/shop/" },
-      { "title": "New Style Unique Designs", "text": "Duis sed risus suscipit justo maximus pulvinar. Integer neque felis, egestas a euismod in, pulvinar et nisl Aliquam ullam. Nulla tincidunt convallis bibendum.", "image": "IMG_2643", "button": "Shop Collection", "link": "/shop/" },
-      { "title": "Fashionable Ethinic Wears", "text": "Integer neque felis, egestas a euismod in, pulvinar et nisl Aliquam ullam. Nulla tincidunt convallis bibendum. Duis sed risus suscipit justo maximus pulvinar.", "image": "IMG_2661", "button": "Shop Collection", "link": "/shop/" }
+    "essence": {
+      "eyebrow": "Brand essence",
+      "items": [
+        { "title": "Emotionally rooted", "text": "A brand born from patience, family support, and a dream that arrived at the right moment." },
+        { "title": "Craft-led design", "text": "Traditional artistry, revived with contemporary silhouettes and thoughtful finishing." },
+        { "title": "Generational story", "text": "Inspired by a mother, supported by a mother-in-law, and carried forward by a daughter-in-law." }
+      ]
+    }
+  },
+
+  "about": {
+    "title": "A legacy of women, craft and grace.",
+    "images": ["IMG_2663", "IMG_2703"]
+  },
+
+  "craft": {
+    "eyebrow": "Craftsmanship",
+    "title": "Old techniques, modern expression",
+    "text": "Paloveenaa draws from heritage textiles and artistry — reviving old prints, patterns, and embroideries, then intertwining them with silhouettes meant for today’s woman.",
+    "techniques": ["Warli-inspired art", "Patchwork", "Block printing", "Embroidery", "Thread work", "Zari work", "Revived traditional motifs", "Modern heritage silhouettes"],
+    "images": [
+      { "image": "IMG_2700", "focus": "50% 38%", "zoom": 1.9, "label": "Hand embroidery" },
+      { "image": "IMG_2651", "focus": "50% 82%", "zoom": 1.9, "label": "Zari & sequin border" },
+      { "image": "IMG_2643", "focus": "62% 62%", "zoom": 2.1, "label": "Block-printed panel" }
     ],
-    "blogTitle": "Latest Blogs"
+    "note": "Every piece is finished by hand — the stitches, borders, and motifs carry the time and care of the women who make them."
   },
 
   "instagram": {
+    "eyebrow": "Worn with grace",
     "title": "#Paloveenaa",
     "images": ["IMG_2690", "IMG_2759", "IMG_2619", "IMG_2652", "IMG_2641", "IMG_2663", "IMG_2703"]
   },
 
   "features": [
-    { "icon": "free-shipping.png", "title": "Free Shipping", "text": "Free Shipping World wide" },
-    { "icon": "secure-payment.png", "title": "Secured Payment", "text": "Safe & Secured Payments" },
-    { "icon": "support.png", "title": "24/7 Support", "text": "Support Arround The Clock" }
+    { "icon": "truck", "title": "Free shipping in India", "text": "On every order, with one-day delivery in select cities." },
+    { "icon": "needle", "title": "Handcrafted details", "text": "Embroidery, prints and finishing done with care." },
+    { "icon": "chat", "title": "Here to help", "text": "Sizing advice and order support whenever you need it." }
   ],
 
-  "about": {
-    "intro": {
-      "title": "We keep up with the most recent trends",
-      "text": "Morbi eu nibh auctor, blandit erat cursus, venenatis nibh. Donec semper tellus non magna lacinia, at condimentum dui tincidunt. Cras malesuada, sem vel luc tus consequat, diam massa imperdiet arcu, a ultricies nibh mi vel dui. Nunc eget tempor neque, ique lectus. Nunc vehicula quam semper odio varius tincidunt. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Proin luctus quam neque, vitae porta dui porta vel.",
-      "author": "Ninja Morish - CEO"
-    },
-    "rows": [
-      { "image": "IMG_2630", "title": "PellentePellentesque vel seodales diam Nunc feugiat facilisis purus eu.", "text": "Suspendisse imperdiet libero euismod bibendum consequat. Phasellus impe rdiet sem neque, ac bibendum eros ultrices ut. Curabitur vel ultrices enim. Sed convallis mauris ac nibh lacinia efficitur. Phasellus vitae laoreet elit, ut tempor lectus. Etiam scelerisque justo nisi, a malesuada nisi.", "signature": "signature-1.png", "name": "Kylie Jenner" },
-      { "image": "IMG_2702", "title": "Vel Seodales Pellente Sellentesque Diam Nunc Feugiat Facilisis Purus Eu.", "text": "Curabitur vel ultrices enim. Sed convallis mauris ac nibh lacinia efficitur. Phasellus vitae laoreet elit, ut tempor lectus. Etiam scelerisque justo nisi, a malesuada nisi. Suspendisse imperdiet libero euismod bibendum consequat. Phasellus impe rdiet sem neque, ac bibendum eros ultrices ut.", "signature": "signature-2.png", "name": "Adin Ross" }
-    ],
-    "affiliates": {
-      "title": "Our Corporate Affiliates",
-      "text": "Sorbi eget mauris ultrices, interdum purus quis, bibendum mi. Ut vel dui aliquam, tempor dolor vehicula, elementum turpis. Sed mi tellus, fermentum at scelerisque eu, eumod in nibh. Proin cursus est at lectus convallis, in tristique mi laoree Interdum.",
-      "logos": ["brand-2.svg", "brand-6.svg", "brand-5.svg", "brand-4.svg", "brand-3.svg", "brand-1.svg", "brand-8.svg", "brand-7.svg", "brand-9.svg"]
-    }
-  },
-
   "faq": [
-    { "q": "How can I determine the best size for me?", "a": "Fusce id blandit blandit finibus eros. Vestibulum eu maximus turpis. Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis. Ut enim massa, malesuad mi. Maecenas in odo lorem.Maecenas in dictum at commodo lorem." },
-    { "q": "What shipping alternatives do you offer?", "a": "Maecenas in odo lorem.Maecenas in dictum at commodo lorem. Fusce id blandit blandit finibus eros. Vestibulum eu maximus turpis. Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis. Ut enim massa, malesuad mi." },
-    { "q": "If I have any other questions, how can I reach you?", "a": "Zesce id blandit blandit finibus eros. Vestibulum eu maximus turpis. Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis. Ut enim massa, malesuad mi. Maecenas in odo lorem.Maecenas in dictum at commodo lorem." },
-    { "q": "How do I track my order?", "a": "Aiecenas in odo lorem.Maecenas in dictum at commodo lorem. Fusce id blandit blandit finibus eros. Vestibulum eu maximus turpis. Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis. Ut enim massa, malesuad mi." },
-    { "q": "How can I use a promo code or coupon?", "a": "Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis. Ut enim massa, malesuad mi. Maecenas in odo lorem.Maecenas in dictum at commodo lorem. Fusce id blandit blandit finibus eros. Vestibulum eu maximus turpis." },
-    { "q": "What are your policies regarding returns?", "a": "Ut enim massa, malesuad mi. Maecenas in odo lorem.Maecenas in dictum at commodo lorem. Fusce id blandit blandit finibus eros. Vestibulum eu maximus turpis. Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis." },
-    { "q": "How do I request a refund?", "a": "Blandit blandit fusce id finibus eros. Vestibulum eu maximus turpis. Ut enim mas da id scelerisque eu, volutpat id mi. imus turpis. Ut enim massa, malesuad mi. Maecenas in odo lorem.Maecenas in dictum at commodo lorem." }
+    { "q": "How can I determine the best size for me?", "a": "Every product page has a size chart (tap “Size chart” next to the sizes) with bust, waist, hip and shoulder measurements in inches or centimetres, plus a short guide on how to measure yourself. If you are between two sizes, we recommend choosing the larger one — or write to us and we’ll help you choose." },
+    { "q": "What shipping options do you offer?", "a": "Shipping is free on all orders within India. Once your order is shipped you’ll see the courier and tracking number in My account → My orders." },
+    { "q": "If I have any other questions, how can I reach you?", "a": "Use the form on our Contact page or email us at info@paloveenaa.com — we’re happy to help with sizing, styling or an existing order." },
+    { "q": "How do I track my order?", "a": "Sign in and open My account → My orders. Each order shows its current status (placed, confirmed, packed, shipped, delivered) and the courier and tracking number once it ships." },
+    { "q": "How can I use a promo code or coupon?", "a": "Add your pieces to the cart, enter the code in the “Coupon code” box on the cart page and tap Apply. The discount is shown before you check out." },
+    { "q": "Can I cancel my order?", "a": "Yes — until your order is packed you can cancel it yourself from My account → My orders. After that, please contact us and we’ll do our best to help." },
+    { "q": "What are your policies regarding returns and refunds?", "a": "Please see our Refund & Returns Policy page for the full details, or contact us with your order number and we’ll guide you through it." }
   ],
 
   "contact": {
     "image": "IMG_2690",
-    "title": "Feel Free To Contact Us",
-    "text": "Porttitor eget dolor morbi non arcu risus quis varius. Venenatis a condimentum vitae sapien pellentesque habitant morbi tristique."
+    "eyebrow": "Get in touch",
+    "title": "We’d love to hear from you",
+    "text": "Questions about sizing, an order, or a piece you’ve fallen in love with? Send us a note and we’ll get back to you soon."
   }
 }

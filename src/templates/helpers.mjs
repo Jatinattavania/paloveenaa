@@ -12,6 +12,20 @@ export const strip = (html = '') => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g
 
 export const IMG = '/assets/images';
 
+/** The owner's WhatsApp number as wa.me wants it (digits with country code), from settings.json → whatsapp. */
+export function waNumber(settings) {
+  const n = String(settings.whatsapp || '').replace(/\D/g, '').replace(/^0+/, '');
+  return n.length === 10 ? '91' + n : n; // a plain 10-digit Indian mobile gets +91
+}
+/**
+ * href/target attributes for a "message us on WhatsApp" link with a ready-written message.
+ * While no number is set in settings.json the link goes to the Contact page instead.
+ */
+export function waAttrs(settings, text) {
+  const n = waNumber(settings);
+  return n ? `href="https://wa.me/${n}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener"` : 'href="/contact/"';
+}
+
 // Hidden spam trap: people never see or tick it, bots usually do. (Also understood by Web3Forms.)
 export const honeypot = '<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">';
 
@@ -53,6 +67,12 @@ const P = {
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  truck: '<path d="M3 6.5h11v9H3zM14 9.5h3.6l3.4 3.4v2.6h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+  needle: '<path d="M20 4 7.5 16.5M17.5 3.5l3 3"/><path d="M7.5 16.5c-1.8 1.8-4.3 2.3-4 .5.3-1.8 2.2-2.2 4-.5Z"/><path d="M4 20c2.5-.5 4-2 5-4.5"/>',
+  chat: '<path d="M4 5.5h16v10H9l-5 4v-14Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
+  cols3: '<rect x="3.5" y="4.5" width="4.4" height="15" rx="1.2"/><rect x="9.8" y="4.5" width="4.4" height="15" rx="1.2"/><rect x="16.1" y="4.5" width="4.4" height="15" rx="1.2"/>',
+  cols4: '<rect x="3" y="4.5" width="3.2" height="15" rx="1"/><rect x="7.9" y="4.5" width="3.2" height="15" rx="1"/><rect x="12.8" y="4.5" width="3.2" height="15" rx="1"/><rect x="17.7" y="4.5" width="3.2" height="15" rx="1"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
   ruler: '<path d="M3 15.5 15.5 3 21 8.5 8.5 21 3 15.5Z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/>',
   user: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.6c1.3-2.2 3.4-3.4 5.8-3.4s4.5 1.2 5.8 3.4"/>',
 };

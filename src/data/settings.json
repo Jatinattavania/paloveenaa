@@ -20,6 +20,12 @@
     "x": ""
   },
 
+  "features": {
+    "_help": "Turn parts of the site on/off without deleting their code. journal = the /blog/ pages and every Journal link. chatbot = the help assistant bubble (its questions & answers live in src/data/chatbot.json).",
+    "journal": false,
+    "chatbot": true
+  },
+
   "shop": {
     "freeShippingOver": 50,
     "shippingFee": 0,

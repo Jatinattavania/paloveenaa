@@ -1,0 +1,164 @@
+{
+  "_help": [
+    "Questions & answers for the chat assistant (the round 'Need help?' button on every page).",
+    "Each topic: id (unique, no spaces) · chip (short button text) · question (shown when the customer taps the chip) ·",
+    "keywords (words or phrases customers might type – more = better matching, spelling slips are forgiven) ·",
+    "answer (blank line = new paragraph, **text** = bold, {email} / {siteName} / {coupon} are filled in automatically) ·",
+    "links (buttons under the answer; href 'whatsapp' only shows when settings.json has a WhatsApp number) ·",
+    "related (ids of topics offered as next questions).",
+    "Customers asking for a style (lehenga, anarkali, co-ord …) automatically get matching products – no topic needed.",
+    "Switch the assistant off in settings.json → features.chatbot."
+  ],
+
+  "title": "Paloveenaa Concierge",
+  "subtitle": "Online · replies instantly",
+  "greeting": "Namaste, and welcome to {siteName}.\n\nI can help with sizes, delivery, orders and returns — or show you pieces from the collection. What would you like to know?",
+  "placeholder": "Ask about sizes, delivery, returns…",
+  "start": ["size", "customise", "appointment", "shipping", "track", "returns", "browse", "contact"],
+  "fallback": "I’m not sure I have the answer to that one yet — but our team will. Write to us and we’ll get back to you soon.",
+  "fallbackLinks": [
+    { "text": "Email {email}", "href": "mailto:{email}" },
+    { "text": "Chat on WhatsApp", "href": "whatsapp" },
+    { "text": "Contact page", "href": "/contact/" }
+  ],
+
+  "_help_styles": "Extra words customers may use for each shop category (key = category slug from products.json). The category name itself always works.",
+  "styleWords": {
+    "indowestern": ["indo western", "indo-western", "fusion", "western"],
+    "anarkali": ["anarkalis", "anarkalli", "anarkaly", "kurta", "suit", "gown"],
+    "coord-sets": ["coord", "co-ord", "co ord", "coords", "co-ords", "set", "sets", "matching set"],
+    "founders-favourite": ["founder", "favourite", "favorite", "bestseller", "best seller", "popular"],
+    "lehenga": ["lehengas", "lehnga", "lahenga", "lengha", "ghagra", "bridal", "wedding"]
+  },
+
+  "topics": [
+    {
+      "id": "hello",
+      "keywords": ["hi", "hello", "hey", "namaste", "hii", "good morning", "good evening", "good afternoon"],
+      "answer": "Hello! Lovely to have you here. Ask me anything about sizes, delivery, orders or returns — or tap a topic below.",
+      "related": ["size", "shipping", "browse"]
+    },
+    {
+      "id": "thanks",
+      "keywords": ["thanks", "thank you", "thankyou", "thx", "great", "perfect", "ok thanks"],
+      "answer": "You’re most welcome. If anything else comes up, I’m right here.",
+      "related": ["browse", "contact"]
+    },
+    {
+      "id": "size",
+      "chip": "Find my size",
+      "question": "How do I find my size?",
+      "keywords": ["size", "sizes", "sizing", "fit", "fitting", "measure", "measurement", "chart", "size chart", "bust", "waist", "hip", "length", "xs", "xxl", "small", "medium", "large", "which size"],
+      "answer": "Every product page has a **Size chart** link right next to the sizes. It lists bust, waist, hip and shoulder measurements in inches or centimetres, with a short guide on how to measure yourself.\n\nBetween two sizes? We recommend choosing the larger one.",
+      "links": [{ "text": "Browse the collection", "href": "/shop/" }],
+      "related": ["between", "contact"]
+    },
+    {
+      "id": "between",
+      "chip": "Between two sizes?",
+      "question": "I’m between two sizes — which should I pick?",
+      "keywords": ["between sizes", "between two", "in between", "two sizes", "size up", "size down", "loose", "tight"],
+      "answer": "Choose the larger of the two — it’s the more comfortable fit for our silhouettes. If you’d like a second opinion, send us your measurements and the piece you love, and we’ll suggest a size.",
+      "links": [{ "text": "Email us", "href": "mailto:{email}" }],
+      "related": ["size", "returns"]
+    },
+    {
+      "id": "shipping",
+      "chip": "Delivery & shipping",
+      "question": "How does delivery work?",
+      "keywords": ["shipping", "ship", "delivery", "deliver", "courier", "dispatch", "how long", "when will", "arrive", "one day", "charges", "free shipping", "shipping cost"],
+      "answer": "Shipping is **free on all orders within India**, and one-day delivery is available in select cities.\n\nOnce your order ships, the courier and tracking number appear in **My account → My orders**.",
+      "links": [{ "text": "My orders", "href": "/account/" }],
+      "related": ["track", "cancel"]
+    },
+    {
+      "id": "track",
+      "chip": "Track my order",
+      "question": "How do I track my order?",
+      "keywords": ["track", "tracking", "where is my order", "order status", "status", "my order", "shipped", "awb"],
+      "answer": "Sign in and open **My account → My orders**. Each order shows its status — placed, confirmed, packed, shipped, delivered — plus the courier and tracking number once it’s on its way.",
+      "links": [{ "text": "Go to my orders", "href": "/account/" }],
+      "related": ["cancel", "contact"]
+    },
+    {
+      "id": "cancel",
+      "chip": "Cancel an order",
+      "question": "Can I cancel my order?",
+      "keywords": ["cancel", "cancellation", "cancelled", "stop order", "change order", "modify order"],
+      "answer": "Yes — until your order is packed you can cancel it yourself from **My account → My orders**. After that, write to us and we’ll do our best to help.",
+      "links": [{ "text": "My orders", "href": "/account/" }, { "text": "Email us", "href": "mailto:{email}" }],
+      "related": ["returns", "track"]
+    },
+    {
+      "id": "returns",
+      "chip": "Returns & refunds",
+      "question": "What is your returns and refunds policy?",
+      "keywords": ["return", "returns", "refund", "refunds", "exchange", "replace", "replacement", "money back", "damaged", "defective", "wrong item"],
+      "answer": "Our Refund & Returns Policy has the full details. If something isn’t right, contact us with your order number and we’ll guide you through it.",
+      "links": [{ "text": "Read the policy", "href": "/refund-returns/" }, { "text": "Email us", "href": "mailto:{email}" }],
+      "related": ["cancel", "contact"]
+    },
+    {
+      "id": "coupon",
+      "chip": "Offers & coupons",
+      "question": "Do you have any offers?",
+      "keywords": ["coupon", "code", "promo", "promo code", "discount", "offer", "offers", "sale", "voucher"],
+      "answer": "Use code **{coupon}** at checkout for {couponOff}% off store-wide.\n\nAdd your pieces to the bag, enter the code in the **Coupon code** box on the cart page and tap Apply — the discount shows before you pay.",
+      "links": [{ "text": "Shop now", "href": "/shop/" }],
+      "related": ["shipping", "browse"]
+    },
+    {
+      "id": "account",
+      "chip": "My account",
+      "question": "How do I sign in or create an account?",
+      "keywords": ["account", "login", "log in", "sign in", "signin", "register", "sign up", "signup", "password", "forgot password", "otp"],
+      "answer": "You can sign in with your **email & password** or with your **mobile number** (we send a one-time code). Forgotten your password? Tap “Forgot password?” on the sign-in page and we’ll email you a reset link.",
+      "links": [{ "text": "Sign in", "href": "/login/" }, { "text": "Create account", "href": "/register/" }],
+      "related": ["track"]
+    },
+    {
+      "id": "customise",
+      "chip": "Customise a piece",
+      "question": "Can I customise a piece?",
+      "keywords": ["customise", "customize", "customised", "customized", "custom", "customisation", "personalise", "personalize", "alteration", "alter", "tailor", "made to measure", "different colour", "different color", "change colour", "change color", "length", "sleeves", "stitching"],
+      "answer": "Yes — we’re happy to customise the size, length, sleeves or colour of a piece.\n\nTap **Customise order** on any product page, or message us on WhatsApp with the piece you love and what you’d like changed.",
+      "links": [{ "text": "Message us on WhatsApp", "href": "whatsapp" }, { "text": "Browse pieces", "href": "/shop/" }],
+      "related": ["appointment", "size"]
+    },
+    {
+      "id": "appointment",
+      "chip": "Book an appointment",
+      "question": "Can I book an appointment?",
+      "keywords": ["appointment", "book", "booking", "visit", "meet", "meeting", "studio", "store", "shop visit", "consultation", "fitting", "video call", "trial"],
+      "answer": "We’d love to meet you. Message us on WhatsApp with your preferred date and time, and we’ll confirm your styling or fitting appointment.",
+      "links": [{ "text": "Book on WhatsApp", "href": "whatsapp" }, { "text": "Contact page", "href": "/contact/" }],
+      "related": ["customise", "contact"]
+    },
+    {
+      "id": "about",
+      "chip": "About Paloveenaa",
+      "question": "Who is Paloveenaa?",
+      "keywords": ["about", "who are you", "brand", "story", "founder", "kaaj button", "paloveenaa", "paloveena", "handmade", "handcrafted", "craft"],
+      "answer": "{siteName} is a mother-in-law and daughter-in-law led label, born from the journey of **Kaaj Button**. We revive old crafts, prints and embroideries — block printing, zari, thread work — in elegant, modern silhouettes.",
+      "links": [{ "text": "Read our story", "href": "/about/" }],
+      "related": ["browse"]
+    },
+    {
+      "id": "browse",
+      "chip": "Show me pieces",
+      "question": "What styles do you have?",
+      "keywords": ["show", "collection", "collections", "products", "styles", "dress", "dresses", "outfit", "outfits", "new arrivals", "new in", "latest", "buy", "shop", "catalog", "catalogue"],
+      "answer": "Here’s what’s in the collection right now — tap a style to see its pieces:",
+      "showCategories": true,
+      "links": [{ "text": "See everything", "href": "/shop/" }]
+    },
+    {
+      "id": "contact",
+      "chip": "Talk to us",
+      "question": "How can I reach your team?",
+      "keywords": ["contact", "talk", "human", "person", "someone", "call", "phone", "number", "email", "mail", "whatsapp", "support", "help", "customer care", "reach"],
+      "answer": "We’d love to hear from you. Write to **{email}** or use the form on our Contact page — we usually reply within a day.",
+      "links": [{ "text": "Email us", "href": "mailto:{email}" }, { "text": "Chat on WhatsApp", "href": "whatsapp" }, { "text": "Contact page", "href": "/contact/" }]
+    }
+  ]
+}

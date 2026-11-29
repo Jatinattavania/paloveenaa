@@ -10,13 +10,38 @@ service cloud.firestore {
     function verifiedEmail() {
       return signedIn() && request.auth.token.get('email_verified', false) == true && request.auth.token.get('email', '') != '';
     }
-    function isOwner() { return verifiedEmail() && request.auth.token.email.lower() in __OWNERS__; }
-    function isStaff() { return isOwner() || (verifiedEmail() && request.auth.token.email.lower() in __STAFF__); }
+    function myEmail() { return request.auth.token.email.lower(); }
+    // Main owners come from the private admins.json and can never be removed from the admin panel.
+    function isMainOwner() { return verifiedEmail() && myEmail() in __OWNERS__; }
+    // Team members are added by an owner in the admin panel: team/{email} = { role: owner | staff | viewer }.
+    function onTeam() { return verifiedEmail() && exists(/databases/$(database)/documents/team/$(myEmail())); }
+    function teamRole() { return get(/databases/$(database)/documents/team/$(myEmail())).data.role; }
+    function isOwner() { return isMainOwner() || (onTeam() && teamRole() == 'owner'); }
+    function isStaff() { return isOwner() || (verifiedEmail() && myEmail() in __STAFF__) || (onTeam() && teamRole() == 'staff'); }
+    // Viewers can see orders and customers but change nothing.
+    function canView() { return isStaff() || (onTeam() && teamRole() == 'viewer'); }
 
     // Role probes: the admin panel reads these to learn the signed-in person's role.
     // Nothing is stored here and no emails are revealed – the read simply succeeds or is refused.
     match /_access/owner { allow get: if isOwner(); }
     match /_access/staff { allow get: if isStaff(); }
+    match /_access/viewer { allow get: if canView(); }
+
+    // ------------------------------------------------------------------ team (managed by owners)
+    function validEmail(e) { return e is string && e.size() <= 254 && e.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$'); }
+    match /team/{email} {
+      allow get: if isOwner() || (verifiedEmail() && myEmail() == email);
+      allow list: if isOwner();
+      allow create, update: if isOwner()
+        && validEmail(email) && !(email in __OWNERS__)
+        && request.resource.data.keys().hasOnly(['email', 'role', 'name', 'addedBy', 'addedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.role in ['owner', 'staff', 'viewer']
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 60
+        && request.resource.data.addedBy == myEmail()
+        && request.resource.data.addedAt == request.time;
+      allow delete: if isOwner() && !(email in __OWNERS__);
+    }
 
     function db(path) { return /databases/$(database)/documents/$(path); }
     function validName(n) { return n is string && n.size() > 0 && n.size() <= 50; }
@@ -36,7 +61,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && !exists(db(/phoneOwners/$(request.auth.uid)))
         && getAfter(db(/phoneOwners/$(request.auth.uid))).data.phone == phone;
-      allow get: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow get: if canView() || (signedIn() && resource.data.uid == request.auth.uid);
       allow list, update: if false;
       allow delete: if isOwner();
     }
@@ -45,15 +70,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['phone'])
         && validPhone(request.resource.data.phone)
         && getAfter(db(/phones/$(request.resource.data.phone))).data.uid == uid;
-      allow get: if isStaff() || (signedIn() && request.auth.uid == uid);
+      allow get: if canView() || (signedIn() && request.auth.uid == uid);
       allow list, update: if false;
       allow delete: if isOwner();
     }
 
     // ------------------------------------------------------------------ customer profiles
     match /users/{uid} {
-      allow get: if isStaff() || (signedIn() && request.auth.uid == uid);
-      allow list: if isStaff();
+      allow get: if canView() || (signedIn() && request.auth.uid == uid);
+      allow list: if canView();
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'email', 'phone', 'phoneVerified', 'createdAt'])
         && validName(request.resource.data.firstName) && validName(request.resource.data.lastName)
@@ -87,7 +112,7 @@ service cloud.firestore {
     function shortText(v, max) { return v is string && v.size() <= max; }
 
     match /orders/{orderId} {
-      allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if canView() || (signedIn() && resource.data.uid == request.auth.uid);
 
       // Customer places an order (cash on delivery for now). Prices can't be re-checked here on the
       // free plan, so the admin panel flags any order whose prices differ from the current price list.

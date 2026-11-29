@@ -5,7 +5,7 @@
 // The database security rules decide what is allowed (see src/firestore.rules); this file is just the UI.
 import { configured, link, currentUser } from './fb.js';
 import { db, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, Timestamp, loadProfile } from './db.js';
-import { cart, cartSummary, money } from './store.js';
+import { cart, cartSummary, money, imageUrl } from './store.js';
 import { esc } from './ui.js';
 import { send, hasService, validate } from './forms.js';
 
@@ -13,14 +13,16 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 export const STATUS = {
-  new: { label: 'Order placed', cls: 'bg-sky-100 text-sky-800' },
-  confirmed: { label: 'Confirmed', cls: 'bg-indigo-100 text-indigo-800' },
-  packed: { label: 'Packed', cls: 'bg-amber-100 text-amber-800' },
-  shipped: { label: 'Shipped', cls: 'bg-violet-100 text-violet-800' },
-  delivered: { label: 'Delivered', cls: 'bg-green-100 text-green-800' },
-  cancelled: { label: 'Cancelled', cls: 'bg-red-100 text-red-800' },
+  new: { label: 'Order placed', cls: 'bg-sand text-brand' },
+  confirmed: { label: 'Confirmed', cls: 'bg-sand text-brand' },
+  packed: { label: 'Packed', cls: 'bg-sand text-brand' },
+  shipped: { label: 'Shipped', cls: 'bg-[#F3E9D8] text-[#7A5A2E]' },
+  delivered: { label: 'Delivered', cls: 'bg-green-50 text-green-800' },
+  cancelled: { label: 'Cancelled', cls: 'bg-red-50 text-red-700' },
 };
-const badge = (s) => `<span class="inline-block rounded px-2 py-0.5 text-xs font-medium ${STATUS[s]?.cls || 'bg-soft text-ink'}">${esc(STATUS[s]?.label || s)}</span>`;
+const badge = (s) => `<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${STATUS[s]?.cls || 'bg-soft text-ink'}"><span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>${esc(STATUS[s]?.label || s)}</span>`;
+// The steps an order goes through, shown as a tracker on each order card.
+const STEPS = [['new', 'Placed'], ['confirmed', 'Confirmed'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
 const when = (ts) => (ts?.toDate ? ts.toDate() : ts ? new Date(ts) : null);
 const fmtDate = (ts) => when(ts)?.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) || '—';
 const clip = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -132,7 +134,7 @@ async function initOrderReceived(root) {
   }
   root.innerHTML = `<div class="rounded-lg border-t-[3px] border-brand bg-[#F8F8F8] p-6 text-ink md:p-8">
     <p class="text-xl font-medium">Thank you! Your order has been placed.</p>
-    <p class="mt-2 text-muted">We’ll confirm it shortly. You can follow its progress any time in <a href="${link('/account/')}" class="text-brand underline">My account → My orders</a>.</p>
+    <p class="mt-2 text-muted">We’ll confirm it shortly. You can follow its progress any time in <a href="${link('/account/#orders')}" class="text-brand underline">My account → My orders</a>.</p>
   </div>
   <dl class="mt-8 grid gap-4 text-sm sm:grid-cols-4">
     <div><dt class="uppercase tracking-[0.12em]">Order number</dt><dd class="mt-1 text-lg font-medium text-ink">${esc(o.number)}</dd></div>
@@ -143,10 +145,91 @@ async function initOrderReceived(root) {
   <h2 class="mb-4 mt-10 text-2xl font-medium">Order details</h2>
   <ul class="divide-y divide-line border-y border-line">${o.items.map((l) => `<li class="flex justify-between gap-4 py-3"><span class="text-ink">${esc(l.name)}${l.size ? ` – Size ${esc(l.size)}` : ''} × ${Number(l.qty) || 0}</span><span class="text-ink">${money(l.lineTotal)}</span></li>`).join('')}</ul>
   <p class="mt-6 text-sm"><span class="font-medium text-ink">Delivering to:</span> ${esc(`${o.customer.firstName} ${o.customer.lastName}, ${o.customer.address}, ${o.customer.city}, ${o.customer.state} ${o.customer.pincode}`)}</p>
-  <div class="mt-10 flex flex-wrap gap-3"><a href="${link('/account/')}" class="btn-brand">View my orders</a><a href="${link('/shop/')}" class="btn-outline">Continue shopping</a></div>`;
+  <div class="mt-10 flex flex-wrap gap-3"><a href="${link('/account/#orders')}" class="btn-brand">View my orders</a><a href="${link('/shop/')}" class="btn-outline">Continue shopping</a></div>`;
 }
 
 /* ------------------------------------------------------------------ my orders (account page) */
+const safeImage = (name) => (/^[\w-]{1,80}$/.test(String(name || '')) ? imageUrl(name, 400) : '');
+
+/** Progress tracker: Placed → Confirmed → Packed → Shipped → Delivered. */
+function tracker(status) {
+  const at = STEPS.findIndex(([s]) => s === status);
+  return `<ol class="flex items-start" aria-label="Order progress">${STEPS.map(([, label], i) => {
+    const done = i <= at;
+    return `<li class="relative flex flex-1 flex-col items-center text-center"${i === at ? ' aria-current="step"' : ''}>
+      ${i ? `<span class="absolute right-1/2 top-[7px] h-[2px] w-full ${done ? 'bg-brand' : 'bg-line'}" aria-hidden="true"></span>` : ''}
+      <span class="relative h-4 w-4 rounded-full border-2 ${done ? 'border-brand bg-brand' : 'border-line bg-white'} ${i === at ? 'ring-4 ring-brand/15' : ''}" aria-hidden="true"></span>
+      <span class="mt-2 text-[11px] leading-tight sm:text-xs ${done ? 'text-ink' : 'text-taupe'}">${label}</span>
+    </li>`;
+  }).join('')}</ol>`;
+}
+
+function orderCard(o) {
+  const canCancel = ['new', 'confirmed'].includes(o.status);
+  const items = Array.isArray(o.items) ? o.items : [];
+  const shipped = ['shipped', 'delivered'].includes(o.status) && (o.courier || o.trackingNumber);
+  return `<li class="overflow-hidden rounded-3xl bg-white shadow-card" data-order="${esc(o.id)}">
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line bg-soft/50 px-5 py-4 sm:px-6">
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <p><span class="block text-[11px] font-medium uppercase tracking-eyebrow text-taupe">Order</span><span class="font-serif text-xl text-ink">${esc(o.number)}</span></p>
+        <p><span class="block text-[11px] font-medium uppercase tracking-eyebrow text-taupe">Placed on</span><span class="text-sm text-ink">${esc(fmtDate(o.createdAt))}</span></p>
+      </div>
+      ${badge(o.status)}
+    </div>
+
+    <div class="px-5 py-5 sm:px-6">
+      ${o.status === 'cancelled'
+        ? `<p class="rounded-2xl bg-red-50/70 px-4 py-3 text-sm text-red-800">This order was cancelled${o.cancelReason ? `: ${esc(o.cancelReason)}` : '.'}</p>`
+        : tracker(o.status)}
+      ${shipped ? `<p class="mt-5 rounded-2xl bg-soft px-4 py-3 text-sm text-ink">Shipped with <span class="font-medium">${esc(o.courier || '—')}</span>${o.trackingNumber ? ` · Tracking no. <span class="font-medium">${esc(o.trackingNumber)}</span>` : ''}</p>` : ''}
+
+      <ul class="mt-5 divide-y divide-line">${items
+        .map((l) => {
+          const src = safeImage(l.image);
+          const qty = Number(l.qty) || 0;
+          return `<li class="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+          <span class="block w-12 shrink-0 overflow-hidden rounded-xl bg-sand">${src ? `<img src="${src}" alt="" width="56" height="75" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-top">` : '<span class="block aspect-[3/4]"></span>'}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[15px] text-ink">${esc(l.name)}</span>
+            <span class="mt-0.5 block text-[13px] text-taupe">${l.size ? `Size ${esc(l.size)} · ` : ''}Qty ${qty}</span>
+          </span>
+          <span class="shrink-0 text-[15px] text-ink">${money(l.lineTotal)}</span>
+        </li>`;
+        })
+        .join('')}</ul>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line px-5 py-4 sm:px-6">
+      <p class="text-sm text-taupe">Cash on delivery${o.coupon?.code ? ` · Code ${esc(o.coupon.code)}` : ''}</p>
+      <p class="text-sm text-taupe">Total <span class="ml-1 font-serif text-xl text-ink">${money(o.total)}</span></p>
+      ${canCancel ? `<div class="w-full" data-cancel-area>
+        <button type="button" class="text-[13px] text-taupe underline decoration-line underline-offset-4 transition hover:text-red-700 hover:decoration-red-700" data-cancel-open>Cancel this order</button>
+        <form class="mt-1 hidden flex-wrap items-center gap-3 rounded-2xl bg-soft p-4" data-cancel-form>
+          <label class="sr-only" for="reason-${esc(o.id)}">Reason</label>
+          <select id="reason-${esc(o.id)}" name="reason" required class="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-sm text-ink focus:border-brand focus:outline-none">
+            <option value="">Why are you cancelling?</option>${CANCEL_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}
+          </select>
+          <button type="submit" class="rounded-full bg-red-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-800 disabled:opacity-50">Cancel order</button>
+          <button type="button" class="text-sm text-ink underline underline-offset-4" data-cancel-close>Keep it</button>
+        </form>
+      </div>` : ''}
+    </div>
+  </li>`;
+}
+
+/** The "My orders" list (or a friendly empty state). Exported so it can be previewed with sample orders. */
+export function orderListHtml(orders) {
+  if (!orders.length) {
+    return `<div class="rounded-3xl bg-white px-6 py-10 text-center shadow-card">
+      <span class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-sand text-brand"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg></span>
+      <p class="mt-5 font-serif text-2xl text-ink">No orders yet</p>
+      <p class="mx-auto mt-2 max-w-xs text-sm text-taupe">When you place an order, you can follow every step of it here.</p>
+      <a href="${link('/shop/')}" class="btn-brand mt-7">Start shopping</a>
+    </div>`;
+  }
+  return `<ul class="space-y-4">${orders.map(orderCard).join('')}</ul>`;
+}
+
 async function initMyOrders(box) {
   const user = configured ? await currentUser() : null;
   if (!user) return;
@@ -160,37 +243,13 @@ async function initMyOrders(box) {
       box.innerHTML = '<p class="py-4 text-sm text-red-700">Couldn’t load your orders. Please refresh the page.</p>';
     }
   };
+  const count = $('[data-orders-count]');
   const render = () => {
-    if (!orders.length) {
-      box.innerHTML = `<p class="py-4 text-sm">You haven’t placed any orders yet. <a href="${link('/shop/')}" class="text-brand underline">Start shopping</a></p>`;
-      return;
+    if (count) {
+      count.textContent = orders.length;
+      count.hidden = !orders.length;
     }
-    box.innerHTML = `<ul class="space-y-4">${orders
-      .map((o) => {
-        const canCancel = ['new', 'confirmed'].includes(o.status);
-        return `<li class="rounded-md bg-white p-4 sm:p-5" data-order="${esc(o.id)}">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="font-medium text-ink">${esc(o.number)} ${badge(o.status)}</p>
-          <p class="text-sm">${esc(fmtDate(o.createdAt))}</p>
-        </div>
-        <p class="mt-2 text-sm">${o.items.map((l) => `${esc(l.name)}${l.size ? ` (${esc(l.size)})` : ''} × ${Number(l.qty) || 0}`).join(', ')}</p>
-        <p class="mt-1 text-sm">Total <span class="font-medium text-ink">${money(o.total)}</span> · Cash on delivery</p>
-        ${o.status === 'shipped' && (o.courier || o.trackingNumber) ? `<p class="mt-2 text-sm">Shipped with <span class="font-medium text-ink">${esc(o.courier || '—')}</span>${o.trackingNumber ? ` · Tracking no. <span class="font-medium text-ink">${esc(o.trackingNumber)}</span>` : ''}</p>` : ''}
-        ${o.status === 'cancelled' && o.cancelReason ? `<p class="mt-2 text-sm">Reason: ${esc(o.cancelReason)}</p>` : ''}
-        ${canCancel ? `<div class="mt-3" data-cancel-area>
-          <button type="button" class="text-sm text-red-700 underline underline-offset-2" data-cancel-open>Cancel order</button>
-          <form class="mt-3 hidden flex-wrap items-center gap-2" data-cancel-form>
-            <label class="sr-only" for="reason-${esc(o.id)}">Reason</label>
-            <select id="reason-${esc(o.id)}" name="reason" required class="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink">
-              <option value="">Why are you cancelling?</option>${CANCEL_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}
-            </select>
-            <button type="submit" class="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800">Confirm cancellation</button>
-            <button type="button" class="text-sm underline" data-cancel-close>Keep order</button>
-          </form>
-        </div>` : ''}
-      </li>`;
-      })
-      .join('')}</ul>`;
+    box.innerHTML = orderListHtml(orders);
   };
 
   box.addEventListener('click', (e) => {

@@ -1,150 +1,531 @@
 // One function per page type. Each returns { meta, body } which build.mjs wraps in the layout.
-import { esc, icon, money, productImg, bannerImg, IMG, formatDate, anyImg, strip, imgUrl, honeypot } from './helpers.mjs';
-import { productCard, pageTitle, breadcrumbs, price, productUrl, blogCard, priceOf, sizePicker } from './components.mjs';
+import { esc, icon, money, productImg, IMG, formatDate, anyImg, strip, imgUrl, honeypot, waAttrs } from './helpers.mjs';
+import { productCard, pageTitle, breadcrumbs, price, productUrl, blogCard, priceOf, sizePicker, categoryName } from './components.mjs';
+import { featureOn } from './layout.mjs';
 
 const HOME = { label: 'Home', href: '/' };
 
+/* ------------------------------------------------------------------ shared editorial sections */
+// Design motif: arched frames (after the jharokha windows of Indian architecture), hairline rules,
+// numbered editorial typography and one deep espresso band – warm, quiet and crafted.
+
+// Elliptical top corners (50% of the width, 40% of the height) make a true arch without the browser
+// shrinking the rounded bottom corners, which happens when radii add up to more than the box.
+const ARCH = 'rounded-t-[50%_40%] rounded-b-[1.75rem]';
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v'];
+
+// Product photo that drifts gently with scroll inside its frame. overflow-clip (not hidden) keeps the
+// page as the scroll timeline, so the drift follows the page.
+const driftPhoto = (name, { alt = '', sizes = '50vw', eager = false, frame = '', pos = '' } = {}) =>
+  `<div class="relative overflow-clip ${frame}">${productImg(name, { alt, sizes, eager, cls: `absolute inset-0 h-full w-full object-cover ${pos}` }).replace('<img ', '<img data-drift ')}</div>`;
+
+// A close-up crop of a product photo (embroidery, borders…): zoomed in on one point of the image.
+const detailImg = (t, { sizes = '300px', cls = '' } = {}) =>
+  productImg(t.image, { alt: t.label || '', sizes, cls: `h-full w-full object-cover scale-[var(--z)] transition-transform duration-[1600ms] ease-silk group-hover:scale-[calc(var(--z)*1.06)] ${cls}` })
+    .replace('<img ', `<img style="--z:${t.zoom || 1}; transform-origin:${t.focus || '50% 50%'}; object-position:${t.focus || '50% 50%'}" `);
+
+/** Curated collections (pages.json → home.collections.items): their page address and their pieces. */
+export const collectionUrl = (c) => `/collections/${c.slug}/`;
+function collectionProducts(ctx, c) {
+  const all = ctx.catalog.products;
+  if (c.products?.length) return c.products.map((id) => all.find((p) => p.id === id)).filter(Boolean);
+  return all.filter((p) => p.categories.some((s) => (c.categories || []).includes(s)));
+}
+const pieces = (n) => `${n} piece${n === 1 ? '' : 's'}`;
+
+/**
+ * Product grid (shop, categories, collections) under a toolbar that stays pinned below the header:
+ * piece count, 3/4-per-row switch (desktop, remembered) and sorting (app.js).
+ * tiles = [{ slot, html }] – editorial cells placed before product number `slot`; sorting keeps them in place.
+ */
+function catalogGrid(items, { label = '', tiles = [] } = {}) {
+  const tileAt = (i) => tiles.filter((t) => t.slot === i && items.length > t.slot).map((t) => t.html).join('');
+  return `<section class="container-site pb-6">
+  <div class="sticky top-[72px] z-20 -mx-5 mb-10 border-y border-line bg-ivory/90 px-5 py-3 backdrop-blur-md sm:-mx-8 sm:px-8 lg:top-[88px] xl:mx-0 xl:px-0">
+    <div class="flex items-center justify-between gap-4">
+      <p class="truncate text-sm text-muted"><span class="font-medium text-ink">${items.length}</span> ${items.length === 1 ? 'piece' : 'pieces'}${label ? ` <span class="hidden sm:inline">in ${esc(label)}</span>` : ''}</p>
+      <div class="flex items-center gap-3">
+        <div class="hidden items-center gap-0.5 rounded-full border border-line bg-white p-1 lg:flex" role="group" aria-label="Pieces per row">
+          ${[3, 4].map((n) => `<button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-taupe transition hover:text-ink aria-pressed:bg-brand aria-pressed:text-ivory" data-view="${n}" aria-pressed="${n === 3}" aria-label="${n} per row">${icon(`cols${n}`, 'h-4 w-4')}</button>`).join('')}
+        </div>
+        <label class="relative flex items-center text-sm"><span class="sr-only">Sort by</span>
+          <select class="appearance-none rounded-full border border-line bg-white py-2.5 pl-4 pr-10 text-ink transition hover:border-brand/50 focus:border-brand focus:outline-none" data-sort>
+            <option value="latest">Newest first</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          ${icon('chevronDown', 'pointer-events-none absolute right-3.5 h-4 w-4 text-taupe')}
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14 lg:data-[dense]:grid-cols-4 lg:data-[dense]:gap-x-6" data-grid>
+    ${items
+      .map((p, i) => `${tileAt(i)}<div data-sort-price="${priceOf(p)}" data-sort-name="${esc(p.name)}" data-sort-index="${i}" data-reveal>${productCard(p, { sizes: '(min-width: 1024px) 380px, 50vw' })}</div>`)
+      .join('')}
+    ${items.length ? tiles.filter((t) => t.slot >= items.length).map((t) => t.html).join('') : ''}
+  </div>
+  ${items.length ? '' : '<p class="py-10 text-center">No pieces here yet – new arrivals are on their way.</p>'}
+</section>`;
+}
+
+/**
+ * Full-width band inside the grid: "Made for you" – customise a piece on WhatsApp, or ask the chat assistant.
+ * It sits after the first two rows (or after all pieces when there are fewer), so no row is left half-empty.
+ */
+function customiseTile(ctx, count) {
+  const s = ctx.settings;
+  const slot = Math.min(6, count);
+  return {
+    slot,
+    html: `<div class="relative col-span-full overflow-hidden rounded-[2rem] bg-brand-dark px-7 py-10 text-ivory sm:px-10 md:py-12 lg:px-14" data-slot="${slot}" data-reveal>
+    <span class="pointer-events-none absolute -bottom-24 right-[8%] h-64 w-44 rounded-t-full border border-ivory/10" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-32 right-[3%] h-64 w-44 rounded-t-full border border-ivory/[0.06]" aria-hidden="true"></span>
+    <div class="relative grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center md:gap-12">
+      <div>
+        <p class="eyebrow !text-ivory/50">Made for you</p>
+        <p class="mt-4 font-serif text-[2rem] leading-[1.15] sm:text-[2.6rem]">Your size, your length, <em class="font-light italic text-gold-light">your colour.</em></p>
+        <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-ivory/70">Love a piece but want it a little different? Tell us what you have in mind and we’ll make it yours.</p>
+      </div>
+      <div class="flex flex-col items-start gap-4 md:items-end">
+        <a ${waAttrs(s, `Hi ${s.siteName}, I'd like to customise a piece.`)} class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ivory px-6 py-3.5 text-[15px] font-medium text-brand-dark transition hover:bg-white">${icon('whatsapp', 'h-4 w-4')} Customise on WhatsApp</a>
+        ${featureOn(ctx, 'chatbot') ? '<button type="button" class="text-[14px] text-ivory/65 underline decoration-ivory/25 underline-offset-4 transition hover:text-ivory" data-chat-open>or ask our concierge</button>' : ''}
+      </div>
+    </div>
+  </div>`,
+  };
+}
+
+/** Band under the grid: the curated collections. */
+function collectionsBand(ctx) {
+  const col = ctx.pages.home.collections;
+  return `<section class="container-site pt-20 md:pt-28">
+  <div class="grid items-center gap-10 rounded-[2rem] bg-soft p-6 sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:p-12" data-reveal>
+    <div>
+      <p class="eyebrow">Curated edits</p>
+      <h2 class="section-title mt-4 text-balance">Shop by <em class="font-light italic text-brand">collection</em></h2>
+      <p class="lead mt-4 max-w-md">${esc(col.text)}</p>
+      <a href="/collections/" class="btn-outline btn-arrow mt-8">All collections ${icon('arrowRight', 'h-4 w-4')}</a>
+    </div>
+    <div class="grid grid-cols-3 gap-3 sm:gap-5">
+      ${col.items.map((c) => `<a href="${collectionUrl(c)}" class="group block">
+        <span class="block overflow-hidden ${ARCH} bg-sand">${productImg(c.image, { alt: '', sizes: '(min-width: 1024px) 200px, 30vw', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+        <span class="mt-3 block font-serif text-[15px] leading-snug text-ink transition group-hover:text-brand sm:text-[1.2rem]">${esc(c.title)}</span>
+        <span class="block text-[11px] uppercase tracking-[0.2em] text-taupe">${pieces(collectionProducts(ctx, c).length)}</span>
+      </a>`).join('')}
+    </div>
+  </div>
+</section>`;
+}
+
+// Highlight one word of a heading in light italic.
+const accent = (text, word) => esc(text).replace(new RegExp(`\\b${word}\\b`), `<em class="font-light italic text-brand">${word}</em>`);
+
+function sectionHead({ eyebrow, title, text = '', center = false, as = 'h2', em = '' }) {
+  return `<div class="${center ? 'mx-auto text-center' : ''} max-w-3xl" data-reveal>
+    <p class="eyebrow">${esc(eyebrow)}</p>
+    <${as} class="section-title mt-4 text-balance">${em ? accent(title, em) : esc(title)}</${as}>
+    ${text ? `<p class="lead mt-5 ${center ? 'mx-auto' : ''} max-w-2xl">${esc(text)}</p>` : ''}
+  </div>`;
+}
+
+/** Slowly turning circular seal with the needle monogram (hero). */
+const seal = (text, cls = '') => `<div class="pointer-events-none absolute z-10 ${cls}" aria-hidden="true">
+  <svg viewBox="0 0 120 120" class="seal-spin h-full w-full drop-shadow-[0_10px_24px_rgba(74,44,36,0.18)]">
+    <defs><path id="seal-ring" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+    <circle cx="60" cy="60" r="59" fill="#FAF7F2"/>
+    <circle cx="60" cy="60" r="33" fill="none" stroke="#E5DAD0"/>
+    <text font-family="Inter, sans-serif" font-size="8.4" fill="#4A2C24"><textPath href="#seal-ring" textLength="280" lengthAdjust="spacing">${esc(text.toUpperCase())}</textPath></text>
+  </svg>
+  <img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="absolute inset-0 m-auto h-[34%] w-[34%]">
+</div>`;
+
+/** Our story as three chapters on a thin timeline, beside an arched portrait. */
+function storySection(ctx, { heading = 'h2', withLink = true } = {}) {
+  const st = ctx.pages.story;
+  return `<section class="container-site grid gap-16 py-20 md:py-28 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
+  <div class="relative mx-auto w-full max-w-md lg:sticky lg:top-32 lg:h-max" data-reveal>
+    ${driftPhoto(st.image, { alt: 'Paloveenaa – handcrafted anarkali', sizes: '(min-width: 1024px) 440px, 90vw', frame: `aspect-[4/5.2] ${ARCH} bg-sand` })}
+    <div class="group absolute -bottom-8 -right-2 aspect-square w-[40%] overflow-hidden rounded-full border-[6px] border-ivory bg-sand shadow-card sm:-right-8">${detailImg(st.inset, { sizes: '180px' })}</div>
+    <p class="mt-14 max-w-[55%] text-[11px] uppercase leading-relaxed tracking-[0.28em] text-taupe">${esc(st.inset.label)}</p>
+  </div>
+  <div>
+    <div data-reveal>
+      <p class="eyebrow">${esc(st.eyebrow)}</p>
+      <${heading} class="section-title mt-4 text-balance">${esc(st.title)}</${heading}>
+    </div>
+    <ol class="relative ml-[1.125rem] mt-14 space-y-14 border-l border-line pl-10 sm:pl-14">
+      ${st.chapters.map((c, i) => `<li class="relative" data-reveal>
+        <span class="absolute -left-[3.625rem] top-0 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-ivory font-serif text-[15px] italic text-brand sm:-left-[4.625rem]">${ROMAN[i]}</span>
+        <p class="eyebrow pt-2">${esc(c.label)}</p>
+        <h3 class="mt-3 font-serif text-[1.75rem] leading-snug text-ink">${esc(c.title)}</h3>
+        <p class="mt-3 text-[16px] leading-[1.85] text-muted [&_b]:font-semibold [&_b]:text-ink">${c.text}</p>
+      </li>`).join('')}
+    </ol>
+    <blockquote class="mt-16 border-t border-line pt-10" data-reveal>
+      <p class="font-serif text-[1.6rem] italic leading-snug text-ink sm:text-[2rem]">“${esc(st.legacy)}”</p>
+    </blockquote>
+    ${withLink ? `<a href="/about/" class="link-eyebrow mt-10" data-reveal>Read our full story ${icon('arrowRight', 'h-3.5 w-3.5')}</a>` : ''}
+  </div>
+</section>`;
+}
+
+/** Deep espresso band: the meaning of the name, then the three values of the brand. */
+function essenceSection(ctx) {
+  const st = ctx.pages.story;
+  const n = st.name;
+  return `<section class="relative overflow-hidden bg-brand-dark py-20 text-ivory md:py-28">
+  <span class="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full border border-ivory/[0.06]" aria-hidden="true"></span>
+  <span class="pointer-events-none absolute -bottom-52 -right-32 h-[34rem] w-[34rem] rounded-full border border-ivory/[0.06]" aria-hidden="true"></span>
+  <div class="container-site relative">
+    <div class="text-center" data-reveal>
+      <p class="eyebrow !text-ivory/50">${esc(n.eyebrow)}</p>
+      <p class="mt-7 font-serif text-[2.6rem] leading-none text-ivory sm:text-7xl">${esc(n.parts[0])}<span class="mx-3 align-[0.12em] text-[0.6em] font-light italic text-gold-light sm:mx-6">+</span>${esc(n.parts[1])}</p>
+      <div class="mx-auto my-8 flex max-w-[16rem] items-center gap-4"><span class="h-px flex-1 bg-ivory/20"></span><img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="h-9 w-9 opacity-90"><span class="h-px flex-1 bg-ivory/20"></span></div>
+      <p class="font-serif text-4xl italic text-gold-light sm:text-5xl">${esc(n.result)}</p>
+      <p class="mx-auto mt-6 max-w-md text-[15px] leading-relaxed text-ivory/65">${esc(n.text)}</p>
+    </div>
+    <p class="eyebrow mt-20 !text-ivory/50 md:mt-24" data-reveal>${esc(st.essence.eyebrow)}</p>
+    <div class="mt-8 grid gap-12 border-t border-ivory/15 pt-12 md:grid-cols-3 md:gap-0 md:divide-x md:divide-ivory/15">
+      ${st.essence.items.map((e, i) => `<div class="md:px-10 md:first:pl-0 md:last:pr-0" data-reveal style="--d:${i}">
+        <p class="font-serif text-5xl font-light italic text-gold-light/50">0${i + 1}</p>
+        <h3 class="mt-6 font-serif text-[1.65rem] text-ivory">${esc(e.title)}</h3>
+        <p class="mt-3 text-[15px] leading-relaxed text-ivory/65">${esc(e.text)}</p>
+      </div>`).join('')}
+    </div>
+  </div>
+</section>`;
+}
+
+/** Craftsmanship: close-up details in staggered arches, a quote, and the techniques we revive. */
+function craftSection(ctx) {
+  const c = ctx.pages.craft;
+  return `<section id="craft" class="scroll-mt-28 py-20 md:py-28">
+  <div class="container-site">
+    <div class="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-20" data-reveal>
+      <div><p class="eyebrow">${esc(c.eyebrow)}</p><h2 class="section-title mt-4 text-balance">${accent(c.title, 'modern')}</h2></div>
+      <p class="lead max-w-xl">${esc(c.text)}</p>
+    </div>
+    <div class="no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 lg:gap-10" data-reveal>
+      ${c.images.map((t, i) => `<figure class="w-[64%] shrink-0 snap-start sm:w-auto ${i === 1 ? 'sm:mt-16' : ''}">
+        <div class="group relative aspect-[3/4] overflow-hidden ${ARCH} bg-sand">${detailImg(t, { sizes: '(min-width: 640px) 360px, 64vw' })}</div>
+        <figcaption class="mt-5 flex items-baseline gap-3 border-t border-line pt-4"><span class="font-serif text-sm italic text-taupe">0${i + 1}</span><span class="font-serif text-xl text-ink">${esc(t.label)}</span></figcaption>
+      </figure>`).join('')}
+    </div>
+    <figure class="mx-auto mt-20 max-w-3xl text-center" data-reveal>
+      <span class="font-serif text-6xl leading-none text-gold" aria-hidden="true">“</span>
+      <blockquote class="-mt-4 font-serif text-[1.65rem] italic leading-snug text-ink sm:text-[2.1rem]">${esc(c.note)}</blockquote>
+    </figure>
+    <div class="mt-14 border-y border-line py-6" data-reveal>
+      <p class="sr-only">Techniques we revive:</p>
+      <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[11.5px] uppercase tracking-[0.24em] text-muted">
+        ${c.techniques.map((t, i) => `${i ? '<li class="text-[9px] text-gold" aria-hidden="true">✦</li>' : ''}<li>${esc(t)}</li>`).join('')}
+      </ul>
+    </div>
+  </div>
+</section>`;
+}
+
 /* ------------------------------------------------------------------ HOME */
 export function home(ctx) {
-  const { pages, catalog, blog } = ctx;
+  const { pages, catalog, blog, settings } = ctx;
   const h = pages.home;
-  const latest = catalog.products.slice(0, 8);
+  const hero = h.hero;
 
-  const hero = `<section class="px-3 sm:px-[25px]" aria-label="Featured collections" data-carousel data-autoplay="5000">
-  <div class="snap-row rounded-lg" data-track>
-    ${h.slides
+  // Hero. Laptops/desktops: one screen tall (window minus the 125px announcement bar + header) with the
+  // headline centred between two arches. Phones/tablets: headline first, then a triptych of arches.
+  const [left, centre, right] = hero.images;
+  const archFig = (name, { cls = '', d = 0, eager = false, sizes, ratio }) => `<figure class="relative ${cls}" data-rise style="--d:${d}">
+      ${driftPhoto(name, { alt: '', eager, sizes, frame: `${ratio} ${ARCH} bg-sand`, pos: 'object-top' })}
+    </figure>`;
+  const heroSection = `<section class="pb-16 pt-12 md:pb-24 md:pt-20 lg:flex lg:h-[calc(100svh-125px)] lg:min-h-[560px] lg:max-h-[880px] lg:items-center lg:py-6">
+  <div class="container-site lg:grid lg:w-full lg:grid-cols-[1fr_2.15fr_1fr] lg:items-center lg:gap-10 xl:gap-14">
+    <figure class="relative hidden lg:mt-28 lg:block" data-rise style="--d:4">
+      ${driftPhoto(left, { alt: '', eager: true, sizes: '300px', frame: `aspect-[3/4.7] max-h-[60svh] ${ARCH} bg-sand`, pos: 'object-top' })}
+      <span class="group absolute -bottom-7 -right-7 aspect-square w-[44%] overflow-hidden rounded-full border-[5px] border-ivory bg-sand shadow-card">${productImg(right, { alt: '', sizes: '140px', cls: 'h-full w-full object-cover object-[50%_20%]' })}</span>
+    </figure>
+    <div class="text-center">
+      <p class="eyebrow" data-rise>${esc(hero.eyebrow)}</p>
+      <h1 class="display mx-auto mt-6 max-w-5xl text-balance lg:mt-5 lg:text-[clamp(2.75rem,7svh,4.6rem)]" data-rise style="--d:1">${accent(hero.title, 'reimagined')}</h1>
+      <p class="lead mx-auto mt-7 max-w-2xl lg:mt-6 lg:text-[15.5px] lg:leading-[1.8]" data-rise style="--d:2">${esc(hero.text)}</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-3 lg:mt-8" data-rise style="--d:3">
+        <a href="${hero.primary.link}" class="btn-brand btn-arrow">${esc(hero.primary.text)} ${icon('arrowRight', 'h-4 w-4')}</a>
+        <a href="${hero.secondary.link}" class="btn-outline">${esc(hero.secondary.text)}</a>
+      </div>
+    </div>
+    <figure class="relative hidden lg:mb-24 lg:block" data-rise style="--d:3">
+      ${driftPhoto(centre, { alt: 'Paloveenaa – embroidered lavender ensemble', eager: true, sizes: '300px', frame: `aspect-[3/4.7] max-h-[60svh] ${ARCH} bg-sand`, pos: 'object-top' })}
+      ${seal(hero.seal, '-bottom-9 -left-10 h-28 w-28 xl:-left-14 xl:h-32 xl:w-32')}
+    </figure>
+  </div>
+  <div class="container-site mt-14 md:mt-20 lg:hidden">
+    <div class="mx-auto grid max-w-5xl grid-cols-[1fr_1.32fr_1fr] items-end gap-3 sm:gap-6 lg:gap-9">
+      ${archFig(left, { cls: 'mb-10 sm:mb-20', d: 4, sizes: '(min-width: 1024px) 300px, 28vw', ratio: 'aspect-[3/4.3]' })}
+      <figure class="relative" data-rise style="--d:3">
+        ${driftPhoto(centre, { alt: 'Paloveenaa – embroidered lavender ensemble', eager: true, sizes: '(min-width: 1024px) 300px, 38vw', frame: `aspect-[3/4.5] ${ARCH} bg-sand`, pos: 'object-top' })}
+        ${seal(hero.seal, '-bottom-6 -right-6 h-20 w-20 sm:-right-14 sm:bottom-10 sm:h-32 sm:w-32')}
+      </figure>
+      ${archFig(right, { cls: 'mb-10 sm:mb-20', d: 5, sizes: '(min-width: 1024px) 300px, 28vw', ratio: 'aspect-[3/4.3]' })}
+    </div>
+  </div>
+</section>`;
+
+  const ribbonList = (hidden) =>
+    `<ul class="flex shrink-0 items-center"${hidden ? ' aria-hidden="true"' : ''}>${h.ribbon
+      .map((w) => `<li class="flex items-center whitespace-nowrap font-serif text-xl italic text-ink/80 sm:text-2xl"><span class="px-7">${esc(w)}</span><span class="text-sm not-italic text-gold" aria-hidden="true">✦</span></li>`)
+      .join('')}</ul>`;
+  const ribbon = `<section class="overflow-hidden border-y border-line bg-white/50 py-5" aria-label="Our crafts">
+  <div class="flex w-max animate-marquee-slow hover:[animation-play-state:paused]">${ribbonList(false)}${ribbonList(true)}</div>
+</section>`;
+
+  // Collections: an editorial index. Hovering (or focusing) a title brings its photo into the arch (app.js).
+  const col = h.collections;
+  const collections = `<section id="collections" class="mt-20 scroll-mt-28 bg-soft py-20 md:mt-28 md:py-28">
+  <div class="container-site grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20" data-coll>
+    <div>
+      ${sectionHead({ ...col, em: 'grace' })}
+      <ol class="mt-12 border-t border-line" data-reveal>
+        ${col.items.map((c, i) => `<li>
+          <a href="${collectionUrl(c)}" class="group flex items-start gap-5 border-b border-line py-7 sm:gap-8" data-coll-item="${i}"${i === 0 ? ' data-active' : ''}>
+            <span class="mt-3 font-serif text-[15px] italic text-taupe">0${i + 1}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-serif text-[1.95rem] leading-tight text-ink transition-colors duration-500 sm:text-[2.5rem] lg:text-ink/35 lg:group-hover:text-ink lg:group-data-[active]:text-ink">${esc(c.title)}</span>
+              <span class="grid transition-[grid-template-rows] duration-500 ease-silk lg:grid-rows-[0fr] lg:group-hover:grid-rows-[1fr] lg:group-data-[active]:grid-rows-[1fr]">
+                <span class="overflow-hidden">
+                  <span class="block pt-2 text-[11px] uppercase tracking-[0.22em] text-taupe">${pieces(collectionProducts(ctx, c).length)}</span>
+                  <span class="block max-w-md pt-3 text-[15px] leading-relaxed">${esc(c.text)}</span>
+                  <span class="mt-4 block overflow-hidden rounded-t-[50%_45%] rounded-b-[1.5rem] bg-sand lg:hidden">${productImg(c.image, { alt: '', sizes: '90vw', cls: 'aspect-[4/3.4] w-full object-cover object-[50%_22%]' })}</span>
+                  <span class="link-eyebrow mt-5">View collection ${icon('arrowRight', 'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1')}</span>
+                </span>
+              </span>
+            </span>
+            <span class="mt-3 hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-ink transition duration-500 group-hover:border-brand group-hover:bg-brand group-hover:text-ivory lg:inline-flex">${icon('arrowRight', 'h-4 w-4')}</span>
+          </a>
+        </li>`).join('')}
+      </ol>
+      <a href="/collections/" class="btn-outline btn-arrow mt-10" data-reveal>All collections ${icon('arrowRight', 'h-4 w-4')}</a>
+    </div>
+    <div class="hidden lg:block">
+      <div class="sticky top-32" data-reveal>
+        <div class="relative aspect-[4/5] overflow-hidden ${ARCH} bg-sand">
+          ${col.items.map((c, i) => productImg(c.image, { alt: '', sizes: '520px', cls: `absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-[900ms] ease-silk${i ? ' scale-[1.04] opacity-0' : ''}` }).replace('<img ', `<img data-coll-img="${i}" `)).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>`;
+
+  const latest = `<section class="container-site py-20 md:py-28" data-carousel>
+  <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+    <div><p class="eyebrow">${esc(h.latest.eyebrow)}</p><h2 class="section-title mt-4">${esc(h.latest.title)}</h2></div>
+    <div class="flex items-center gap-3">
+      <a href="/shop/" class="link-eyebrow mr-3 hidden sm:inline-flex">View all ${icon('arrowRight', 'h-3.5 w-3.5')}</a>
+      <button type="button" class="arrow-btn" data-prev aria-label="Previous products">${icon('arrowLeft', 'h-4 w-4')}</button>
+      <button type="button" class="arrow-btn" data-next aria-label="Next products">${icon('arrowRight', 'h-4 w-4')}</button>
+    </div>
+  </div>
+  <div class="snap-row -mx-5 mt-10 gap-5 px-5 sm:mx-0 sm:gap-6 sm:px-0" data-track>
+    ${catalog.products.slice(0, 8).map((p) => productCard(p, { cls: 'w-[72%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]' })).join('')}
+  </div>
+</section>`;
+
+  // Shop by style: arched tiles with the name underneath.
+  const cats = `<section class="container-site pb-6 pt-20 md:pt-28">
+  ${sectionHead({ eyebrow: h.categories.eyebrow, title: h.categories.title, center: true, em: 'silhouette' })}
+  <div class="no-scrollbar -mx-5 mt-12 flex gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-5" data-reveal>
+    ${catalog.categories
       .map(
-        (s, i) => `<a href="${s.link}" class="block w-full shrink-0 snap-start" data-slide aria-label="Slide ${i + 1} of ${h.slides.length}: ${esc(s.alt)}">
-      ${bannerImg(s.image, { alt: s.alt, eager: i === 0, cls: 'aspect-[16/9] w-full rounded-lg object-cover' })}
+        (c) => `<a href="/product-category/${c.slug}/" class="group block w-[46%] shrink-0 text-center sm:w-auto">
+      <span class="block overflow-hidden ${ARCH} bg-sand">${productImg(c.image, { alt: '', sizes: '(min-width: 1024px) 230px, 46vw', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+      <span class="mt-4 inline-flex items-center gap-2 font-serif text-[1.35rem] text-ink transition-colors group-hover:text-brand">${esc(c.name)}${icon('arrowRight', 'h-3.5 w-3.5 -translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100')}</span>
     </a>`
       )
       .join('')}
   </div>
-  <div class="mt-3 flex justify-center gap-2.5" data-dots>
-    ${h.slides.map((_, i) => `<button type="button" class="h-2.5 w-2.5 rounded-full bg-line transition aria-[current=true]:bg-brand" data-dot="${i}" aria-label="Go to slide ${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
-  </div>
 </section>`;
 
-  const latestProducts = `<section class="container-site pt-16 md:pt-24" data-carousel>
-  <div class="mb-10 flex items-center justify-between gap-4">
-    <h2 class="section-title">${esc(h.latestProducts.title)}</h2>
-    <div class="flex gap-2"><button type="button" class="arrow-btn" data-prev aria-label="Previous products">${icon('arrowLeft', 'h-4 w-4')}</button><button type="button" class="arrow-btn !bg-brand !text-white hover:!bg-ink" data-next aria-label="Next products">${icon('arrowRight', 'h-4 w-4')}</button></div>
+  // Store-wide offer (the first coupon in settings.json → shop.coupons), with a tap-to-copy code.
+  const [code, off] = Object.entries(settings.shop?.coupons || {})[0] || [];
+  const offer = code
+    ? `<section class="container-site">
+  <div class="relative overflow-hidden rounded-[2rem] bg-brand-dark px-6 py-14 text-center text-ivory sm:px-12 md:rounded-[2.5rem] md:py-20" data-reveal>
+    <span class="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-ivory/[0.07]" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-32 -right-20 h-96 w-96 rounded-full border border-ivory/[0.07]" aria-hidden="true"></span>
+    <p class="eyebrow relative !text-ivory/50">Store-wide offer</p>
+    <p class="relative mt-5 font-serif text-[2.6rem] leading-tight sm:text-6xl"><em class="font-light italic text-gold-light">${esc(off)}% off</em> every piece</p>
+    <p class="relative mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-ivory/70">Enter the code in your bag before checkout — the discount shows before you pay.</p>
+    <div class="relative mt-9 flex flex-wrap items-center justify-center gap-3">
+      <button type="button" class="inline-flex items-center gap-3 rounded-full border border-dashed border-gold-light/60 py-3 pl-6 pr-5 text-[15px] font-medium tracking-[0.25em] text-ivory transition hover:border-gold-light hover:bg-ivory/5" data-copy="${esc(code)}" aria-label="Copy the code ${esc(code)}">${esc(code)}<span class="text-[11px] font-normal tracking-normal text-ivory/60" data-copy-label>Tap to copy</span></button>
+      <a href="/shop/" class="btn-arrow inline-flex items-center gap-2 rounded-full bg-ivory px-7 py-3.5 text-[15px] font-medium text-brand-dark transition hover:bg-white">Shop now ${icon('arrowRight', 'h-4 w-4')}</a>
+    </div>
   </div>
-  <div class="snap-row -mx-4 gap-[30px] px-4 sm:mx-0 sm:px-0" data-track>
-    ${latest.map((p) => productCard(p, { cls: 'w-[70%] shrink-0 snap-start sm:w-[calc(50%-15px)] lg:w-[calc(25%-22.5px)]' })).join('')}
-  </div>
-</section>`;
+</section>`
+    : '';
 
-  const bs = h.brandStory;
-  const brandStory = `<section class="mt-16 bg-soft md:mt-24">
-  <div class="grid lg:grid-cols-2">
-    <div class="relative min-h-[360px] lg:min-h-[500px]">${productImg(bs.image, { alt: 'Paloveenaa outfit', sizes: '(min-width: 1024px) 50vw, 100vw', cls: 'absolute inset-0 h-full w-full object-cover object-[50%_25%]' })}</div>
-    <div class="relative px-6 py-14 sm:px-12 md:py-20 lg:max-w-[600px] lg:pl-14 lg:pr-20">
-      <h2 class="section-title mb-6">${esc(bs.title)}</h2>
-      <p class="text-[17px] leading-[1.75]">${esc(bs.text)}</p>
-      <a href="${bs.button.link}" class="btn-brand mt-12">${esc(bs.button.text)}</a>
+  // A short invitation to the full story (which lives on the Story page, not here).
+  const st = pages.story;
+  const storyTeaser = `<section class="container-site py-20 md:py-28">
+  <div class="grid items-center gap-10 rounded-[2rem] bg-soft p-6 sm:p-10 md:grid-cols-[0.75fr_1.25fr] md:rounded-[2.5rem] lg:gap-16 lg:p-14" data-reveal>
+    <div class="mx-auto w-full max-w-[19rem]">${driftPhoto(st.teaserImage || st.image, { alt: '', sizes: '(min-width: 768px) 300px, 80vw', frame: `aspect-[4/5] ${ARCH} bg-sand`, pos: 'object-top' })}</div>
+    <div>
+      <p class="eyebrow">${esc(st.eyebrow)}</p>
+      <h2 class="section-title mt-4 text-balance">${esc(st.title)}</h2>
+      <p class="mt-6 font-serif text-xl italic leading-snug text-ink/80 sm:text-2xl">“${esc(st.legacy)}”</p>
+      <a href="/about/" class="btn-outline btn-arrow mt-9">Read our story ${icon('arrowRight', 'h-4 w-4')}</a>
     </div>
   </div>
 </section>`;
 
-  const cats = `<section class="container-site pt-16 md:pt-28">
-  <div class="grid items-end gap-8 lg:grid-cols-[260px_1fr] lg:gap-10">
-    <div class="lg:pb-24">
-      <h2 class="section-title mb-8 max-w-[200px]">${esc(h.categories.title)}</h2>
-      <a href="${h.categories.button.link}" class="btn-brand">${esc(h.categories.button.text)}</a>
-    </div>
-    <div class="relative" data-carousel>
-      <div class="snap-row gap-[30px]" data-track>
-        ${catalog.categories
-          .map(
-            (c) => `<a href="/product-category/${c.slug}/" class="group relative block w-[70%] shrink-0 snap-start overflow-hidden rounded-lg sm:w-[calc(50%-15px)] lg:w-[calc(33.333%-20px)]">
-          ${productImg(c.image, { alt: c.name, sizes: '(min-width: 1024px) 262px, 70vw', cls: 'aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105' })}
-          <span class="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-t-md bg-white px-4 py-2.5 text-[15px] font-medium uppercase tracking-[0.18em] text-brand">${esc(c.shortName)}</span>
-        </a>`
-          )
-          .join('')}
-      </div>
-      <button type="button" class="arrow-btn absolute -left-4 top-1/2 -translate-y-1/2" data-prev aria-label="Previous categories">${icon('arrowLeft', 'h-4 w-4')}</button>
-      <button type="button" class="arrow-btn absolute -right-4 top-1/2 -translate-y-1/2" data-next aria-label="Next categories">${icon('arrowRight', 'h-4 w-4')}</button>
-    </div>
+  const journal = `<section class="container-site pt-20 md:pt-28">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    ${sectionHead({ eyebrow: h.journal.eyebrow, title: h.journal.title })}
+    <a href="/blog/" class="link-eyebrow" data-reveal>All stories ${icon('arrowRight', 'h-3.5 w-3.5')}</a>
   </div>
-</section>`;
-
-  const lb = h.lookbook;
-  const lookbook = `<section class="mt-16 bg-soft md:mt-24" data-lookbook aria-roledescription="carousel" aria-label="Lookbook">
-  <div class="mx-auto grid max-w-[1290px] lg:grid-cols-[1fr_555px]">
-    <div class="flex flex-col justify-between gap-12 px-4 py-14 sm:px-6 md:py-24 xl:pl-[150px] xl:pr-16">
-      <div class="relative min-h-[260px]">
-        ${lb
-          .map(
-            (s, i) => `<div class="transition-opacity duration-500 ${i ? 'pointer-events-none absolute inset-0 opacity-0' : ''}" data-lb-slide="${i}" ${i ? 'aria-hidden="true"' : ''}>
-          <h2 class="section-title mb-3">${esc(s.title)}</h2>
-          <p class="max-w-[520px]">${esc(s.text)}</p>
-          <a href="${s.link}" class="btn-brand mt-14" ${i ? 'tabindex="-1"' : ''}>${esc(s.button)}</a>
-        </div>`
-          )
-          .join('')}
-      </div>
-      <div>
-        <div class="flex gap-5">
-          ${lb.map((s, i) => `<button type="button" class="w-[22%] max-w-[113px] overflow-hidden rounded-md ring-brand ring-offset-2 ring-offset-soft transition aria-[current=true]:ring-2" data-lb-thumb="${i}" aria-label="Show ${esc(s.title)}"${i ? '' : ' aria-current="true"'}>${productImg(s.image, { alt: '', sizes: '113px', cls: 'aspect-[3/4] w-full object-cover' })}</button>`).join('')}
-        </div>
-        <div class="mt-9 flex justify-center gap-6 lg:max-w-[512px]"><button type="button" class="arrow-btn" data-lb-prev aria-label="Previous look">${icon('arrowLeft', 'h-4 w-4')}</button><button type="button" class="arrow-btn" data-lb-next aria-label="Next look">${icon('arrowRight', 'h-4 w-4')}</button></div>
-      </div>
-    </div>
-    <div class="relative aspect-[3/4] lg:aspect-auto">
-      ${lb.map((s, i) => `<div class="absolute inset-0 transition-opacity duration-500 ${i ? 'opacity-0' : ''}" data-lb-image="${i}">${productImg(s.image, { alt: s.title, sizes: '(min-width: 1024px) 555px, 100vw', cls: 'h-full w-full object-cover' })}</div>`).join('')}
-    </div>
-  </div>
-</section>`;
-
-  const blogs = `<section class="container-site pt-16 md:pt-24">
-  <h2 class="section-title mb-12 text-center">${esc(h.blogTitle)}</h2>
-  <div class="grid gap-[30px] md:grid-cols-3">${blog.posts.slice(0, 3).map((p) => blogCard(p)).join('')}</div>
+  <div class="mt-12 grid gap-6 md:grid-cols-3">${blog.posts.slice(0, 3).map((p) => blogCard(p)).join('')}</div>
 </section>`;
 
   return {
-    meta: { jsonLd: { '@context': 'https://schema.org', '@type': 'Organization', name: ctx.settings.siteName, url: ctx.settings.siteUrl, logo: ctx.settings.siteUrl + `${IMG}/brand/logo-480.webp`, email: ctx.settings.email } },
-    body: hero + latestProducts + brandStory + cats + lookbook + blogs,
+    meta: {
+      jsonLd: { '@context': 'https://schema.org', '@type': 'Organization', name: settings.siteName, url: settings.siteUrl, logo: settings.siteUrl + `${IMG}/brand/logo-480.webp`, email: settings.email },
+    },
+    // Shop-first: categories and new pieces straight after the hero; the full story/essence/craft live on /about/.
+    body: heroSection + ribbon + cats + latest + offer + collections + storyTeaser + (featureOn(ctx, 'journal') ? journal : ''),
   };
+}
+
+/* ------------------------------------------------------------------ COLLECTIONS */
+// Shop = the whole catalogue with filters. Collections = curated, themed edits with their own story.
+export function collections(ctx) {
+  const col = ctx.pages.home.collections;
+  const body = `${pageTitle('Collections', [HOME, { label: 'Collections' }], { text: col.text })}
+<section class="container-site space-y-24 pb-6 md:space-y-36">
+  ${col.items
+    .map((c, i) => {
+      const items = collectionProducts(ctx, c);
+      return `<article class="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+    <a href="${collectionUrl(c)}" class="group block ${i % 2 ? 'lg:order-2' : ''}" data-reveal aria-label="${esc(c.title)}">
+      ${driftPhoto(c.image, { alt: '', eager: i === 0, sizes: '(min-width: 1024px) 560px, 90vw', frame: `aspect-[4/4.7] ${ARCH} bg-sand`, pos: 'object-top' })}
+    </a>
+    <div data-reveal>
+      <p class="flex items-center gap-4 text-[11px] uppercase tracking-[0.26em] text-taupe"><span class="font-serif text-lg normal-case italic tracking-normal">0${i + 1}</span><span class="h-px w-10 bg-line"></span>${pieces(items.length)}</p>
+      <h2 class="mt-5 font-serif text-[2.6rem] leading-[1.05] text-ink sm:text-6xl">${esc(c.title)}</h2>
+      <p class="lead mt-6 max-w-lg">${esc(c.text)}</p>
+      ${items.length
+        ? `<ul class="mt-10 grid grid-cols-3 gap-3 sm:gap-4">${items.slice(0, 3).map((p) => `<li><a href="${productUrl(p)}" class="group block">
+          <span class="block overflow-hidden rounded-2xl bg-sand">${productImg(p.image, { alt: '', sizes: '170px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+          <span class="mt-2.5 block truncate font-serif text-[17px] text-ink transition group-hover:text-brand">${esc(p.name)}</span>
+          <span class="block text-[13px] text-muted">${money(priceOf(p))}</span>
+        </a></li>`).join('')}</ul>`
+        : ''}
+      <a href="${collectionUrl(c)}" class="btn-brand btn-arrow mt-10">Explore the collection ${icon('arrowRight', 'h-4 w-4')}</a>
+    </div>
+  </article>`;
+    })
+    .join('')}
+</section>
+<section class="container-site pt-24 text-center md:pt-32" data-reveal>
+  <div class="mx-auto flex max-w-[14rem] items-center gap-4"><span class="h-px flex-1 bg-line"></span><img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="h-8 w-8"><span class="h-px flex-1 bg-line"></span></div>
+  <p class="section-title mx-auto mt-8 max-w-2xl text-balance">Looking for something specific?</p>
+  <p class="lead mx-auto mt-4 max-w-xl">Browse every piece in the shop, filter by style and sort by price.</p>
+  <a href="/shop/" class="btn-outline btn-arrow mt-9">Shop all pieces ${icon('arrowRight', 'h-4 w-4')}</a>
+</section>`;
+  return { meta: { title: 'Collections', description: `${col.title} – ${col.text}` }, body };
+}
+
+export function collection(ctx, c) {
+  const all = ctx.pages.home.collections.items;
+  const i = all.indexOf(c);
+  const items = collectionProducts(ctx, c);
+  const others = all.filter((x) => x !== c);
+  const body = `<section class="container-site grid gap-10 pb-14 pt-10 md:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-20">
+  <div>
+    <div data-rise>${breadcrumbs([HOME, { label: 'Collections', href: '/collections/' }, { label: c.title }])}</div>
+    <p class="mt-10 flex items-center gap-4 text-[11px] uppercase tracking-[0.26em] text-taupe" data-rise style="--d:1"><span class="font-serif text-lg normal-case italic tracking-normal">Collection 0${i + 1}</span><span class="h-px w-10 bg-line"></span>${pieces(items.length)}</p>
+    <h1 class="display mt-5 text-balance" data-rise style="--d:2">${esc(c.title)}</h1>
+    <p class="lead mt-6 max-w-xl" data-rise style="--d:3">${esc(c.text)}</p>
+  </div>
+  <figure class="mx-auto w-full max-w-sm lg:max-w-none" data-rise style="--d:3">
+    ${driftPhoto(c.image, { alt: '', eager: true, sizes: '(min-width: 1024px) 420px, 80vw', frame: `aspect-[4/3.6] ${ARCH} bg-sand`, pos: 'object-[50%_18%]' })}
+  </figure>
+</section>
+${catalogGrid(items, { label: c.title, tiles: [customiseTile(ctx, items.length)] })}
+<section class="container-site pt-24 md:pt-32">
+  ${sectionHead({ eyebrow: 'Keep exploring', title: 'More collections' })}
+  <div class="mt-12 grid gap-6 sm:grid-cols-2">
+    ${others
+      .map((o) => `<a href="${collectionUrl(o)}" class="group grid grid-cols-[0.8fr_1.2fr] items-center gap-6 rounded-[2rem] bg-soft p-4 pr-6 transition hover:bg-sand/60 sm:p-5" data-reveal>
+      <span class="block overflow-hidden ${ARCH} bg-sand">${productImg(o.image, { alt: '', sizes: '220px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+      <span>
+        <span class="block text-[11px] uppercase tracking-[0.24em] text-taupe">${pieces(collectionProducts(ctx, o).length)}</span>
+        <span class="mt-2 block font-serif text-[1.9rem] leading-tight text-ink">${esc(o.title)}</span>
+        <span class="mt-2 block text-[14px] leading-relaxed">${esc(o.text)}</span>
+        <span class="link-eyebrow mt-5">Explore ${icon('arrowRight', 'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1')}</span>
+      </span>
+    </a>`)
+      .join('')}
+  </div>
+</section>`;
+  return { meta: { title: c.title, description: `${c.title} – ${c.text}` }, body };
 }
 
 /* ------------------------------------------------------------- SHOP / CATEGORY */
 export function shop(ctx, category = null) {
   const { catalog } = ctx;
   const items = category ? catalog.products.filter((p) => p.categories.includes(category.slug)) : catalog.products;
-  const title = category ? category.name : 'Shop';
   const crumbs = category ? [HOME, { label: 'Shop', href: '/shop/' }, { label: category.name }] : [HOME, { label: 'Shop' }];
-  const chip = (href, label, active) =>
-    `<li><a href="${href}" class="inline-block whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${active ? 'border-brand bg-brand text-white' : 'border-line text-ink hover:border-brand hover:text-brand'}"${active ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`;
-  const body = `${pageTitle(title, crumbs)}
-<section class="container-site py-14 md:py-20">
-  <div class="mb-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-    <ul class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0" aria-label="Categories">
-      ${chip('/shop/', 'All', !category)}
-      ${catalog.categories.map((c) => chip(`/product-category/${c.slug}/`, c.name, category && c.slug === category.slug)).join('')}
-    </ul>
-    <div class="flex items-center justify-between gap-4 md:justify-end">
-      <p class="text-sm">${items.length} product${items.length === 1 ? '' : 's'}</p>
-      <label class="flex items-center gap-2 text-sm"><span class="sr-only">Sort by</span>
-        <select class="rounded-md border border-line bg-white px-3 py-2 text-ink focus:border-brand focus:outline-none" data-sort>
-          <option value="latest">Sort by latest</option>
-          <option value="price-asc">Price: low to high</option>
-          <option value="price-desc">Price: high to low</option>
-          <option value="name">Name</option>
-        </select>
-      </label>
+  const intro = category
+    ? `Heritage-inspired ${category.name.toLowerCase()} pieces, finished with craft and care.`
+    : 'Every piece carries old crafts, prints and embroideries into elegant, contemporary silhouettes.';
+
+  // Style rail: arched tiles for "All" + every category, with piece counts. The current one is ringed.
+  const styleTile = (href, name, count, img, active, d) => `<li class="shrink-0" data-rise style="--d:${d}"><a href="${href}" class="group flex w-[84px] flex-col items-center text-center sm:w-[104px]"${active ? ' aria-current="page"' : ''}>
+      <span class="block w-full overflow-hidden rounded-t-[50%_40%] rounded-b-2xl bg-sand ring-offset-[3px] ring-offset-soft transition duration-300 ${active ? 'ring-2 ring-brand' : 'ring-1 ring-line/0 group-hover:ring-line'}">${img}</span>
+      <span class="mt-3 text-[13px] leading-tight ${active ? 'font-medium text-ink' : 'text-muted transition group-hover:text-ink'}">${esc(name)}</span>
+      <span class="mt-0.5 text-[11px] text-taupe">${count}</span>
+    </a></li>`;
+  const allImg = `<span class="flex aspect-[3/4] items-center justify-center bg-ivory"><img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="h-9 w-9 transition duration-500 group-hover:scale-110"></span>`;
+  const rail = `<ul class="no-scrollbar -mx-5 mt-10 flex gap-4 overflow-x-auto px-5 pb-1 pt-1 sm:mx-0 sm:gap-6 sm:px-0 md:mt-12" aria-label="Shop by style">
+      ${styleTile('/shop/', 'All pieces', catalog.products.length, allImg, !category, 2)}
+      ${catalog.categories
+        .map((c, i) => styleTile(`/product-category/${c.slug}/`, c.name, catalog.products.filter((p) => p.categories.includes(c.slug)).length,
+          productImg(c.image, { alt: '', sizes: '110px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' }), category?.slug === c.slug, 3 + i))
+        .join('')}
+    </ul>`;
+
+  // Store-wide offer (first coupon in settings.json): a card on desktop, a slim pill on phones. Tap copies the code.
+  const [code, off] = Object.entries(ctx.settings.shop?.coupons || {})[0] || [];
+  const offerCard = code
+    ? `<div class="relative hidden w-[300px] overflow-hidden rounded-[1.75rem] bg-brand-dark p-7 text-ivory lg:block" data-rise style="--d:3">
+      <span class="pointer-events-none absolute -bottom-16 -right-10 h-52 w-40 rounded-t-full border border-ivory/10" aria-hidden="true"></span>
+      <p class="eyebrow relative !text-ivory/50">Store-wide offer</p>
+      <p class="relative mt-3 font-serif text-[2.6rem] leading-none"><em class="font-light italic text-gold-light">${esc(off)}% off</em></p>
+      <p class="relative mt-2 text-[14px] text-ivory/70">every piece, with the code</p>
+      <button type="button" class="relative mt-5 inline-flex items-center gap-3 rounded-full border border-dashed border-gold-light/60 py-2.5 pl-5 pr-4 text-[14px] font-medium tracking-[0.25em] transition hover:border-gold-light hover:bg-ivory/5" data-copy="${esc(code)}" aria-label="Copy the code ${esc(code)}">${esc(code)}<span class="text-[11px] font-normal tracking-normal text-ivory/60" data-copy-label>Tap to copy</span></button>
+    </div>`
+    : '';
+  const offerPill = code
+    ? `<button type="button" class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-dark py-2.5 pl-4 pr-4 text-[13px] text-ivory lg:hidden" data-copy="${esc(code)}" data-rise style="--d:3"><span class="text-gold-light">${esc(off)}% off</span> with <b class="tracking-[0.18em]">${esc(code)}</b><span class="text-[11px] text-ivory/60" data-copy-label>Tap to copy</span></button>`
+    : '';
+
+  const body = `<section class="bg-soft">
+  <div class="container-site pb-10 pt-10 md:pb-12 md:pt-14">
+    <div class="lg:flex lg:items-end lg:justify-between lg:gap-12">
+      <div>
+        <div data-rise>${breadcrumbs(crumbs)}</div>
+        <h1 class="display mt-6 text-balance" data-rise style="--d:1">${category ? esc(category.name) : accent('Shop all pieces', 'pieces')}</h1>
+        <p class="lead mt-5 max-w-xl" data-rise style="--d:2">${esc(intro)}</p>
+        ${offerPill}
+      </div>
+      ${offerCard}
     </div>
+    ${rail}
   </div>
-  <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-[30px] lg:grid-cols-3" data-grid>
-    ${items
-      .map((p, i) => `<div data-sort-price="${priceOf(p)}" data-sort-name="${esc(p.name)}" data-sort-index="${i}">${productCard(p, { sizes: '(min-width: 1024px) 354px, 50vw' })}</div>`)
-      .join('')}
-  </div>
-  ${items.length ? '' : '<p class="py-10 text-center">No products found in this category yet.</p>'}
-</section>`;
+</section>
+<div class="pt-8 md:pt-10">${catalogGrid(items, { label: category?.name || '', tiles: [customiseTile(ctx, items.length)] })}</div>
+${collectionsBand(ctx)}`;
   return {
-    meta: { title, description: category ? `Shop ${category.name} at Paloveenaa – ${ctx.settings.description}` : undefined },
+    meta: { title: category ? category.name : 'Shop', description: category ? `Shop ${category.name} at ${ctx.settings.siteName} – ${ctx.settings.description}` : undefined },
     body,
   };
 }
@@ -157,62 +538,74 @@ export function product(ctx, p) {
   const related = catalog.products.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c)));
   const more = [...related, ...catalog.products.filter((x) => x.id !== p.id && !related.includes(x))].slice(0, 4);
   const cats = p.categories.map((s) => catalog.categories.find((c) => c.slug === s)).filter(Boolean);
+  const onSale = p.salePrice != null && p.salePrice < p.regularPrice;
 
   // Thumbnails: a row under the photo on mobile; a column beside it (same height as the photo) from md up.
-  const gallery = `<div class="relative flex min-w-0 flex-col-reverse gap-4 ${images.length > 1 ? 'md:block md:pl-[106px]' : ''}" data-gallery>
-    ${images.length > 1 ? `<div class="no-scrollbar flex gap-3 overflow-x-auto md:absolute md:inset-y-0 md:left-0 md:w-[90px] md:flex-col md:overflow-y-auto">
-      ${images.map((img, i) => `<button type="button" class="w-[72px] shrink-0 overflow-hidden rounded-md ring-brand transition aria-[current=true]:ring-2 md:w-full" data-thumb="${i}" aria-label="Show image ${i + 1}"${i ? '' : ' aria-current="true"'}>${productImg(img, { alt: '', sizes: '90px', cls: 'aspect-[3/4] w-full object-cover' })}</button>`).join('')}
+  const gallery = `<div class="relative flex min-w-0 flex-col-reverse gap-4 ${images.length > 1 ? 'md:block md:pl-[104px]' : ''}" data-gallery data-rise style="--d:1">
+    ${images.length > 1 ? `<div class="no-scrollbar flex gap-3 overflow-x-auto md:absolute md:inset-y-0 md:left-0 md:w-[88px] md:flex-col md:overflow-y-auto">
+      ${images.map((img, i) => `<button type="button" class="w-[70px] shrink-0 overflow-hidden rounded-2xl opacity-60 ring-brand ring-offset-2 ring-offset-ivory transition hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-1 md:w-full" data-thumb="${i}" aria-label="Show image ${i + 1}"${i ? '' : ' aria-current="true"'}>${productImg(img, { alt: '', sizes: '90px', cls: 'aspect-[3/4] w-full object-cover' })}</button>`).join('')}
     </div>` : ''}
-    <div class="relative flex-1 overflow-hidden rounded-lg bg-soft">
-      ${images.map((img, i) => `<div class="${i ? 'absolute inset-0 opacity-0' : ''} transition-opacity duration-300" data-main="${i}">${productImg(img, { alt: i ? `${p.name} – image ${i + 1}` : p.name, eager: i === 0, sizes: '(min-width: 1024px) 520px, 100vw', cls: 'aspect-[3/4] w-full object-cover' })}</div>`).join('')}
-      ${p.salePrice != null && p.salePrice < p.regularPrice ? '<span class="absolute left-5 top-5 rounded bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-white">Sale</span>' : ''}
+    <div class="relative flex-1 overflow-hidden rounded-[2rem] bg-sand">
+      ${images.map((img, i) => `<div class="${i ? 'absolute inset-0 opacity-0' : ''} transition-opacity duration-500" data-main="${i}">${productImg(img, { alt: i ? `${p.name} – image ${i + 1}` : p.name, eager: i === 0, sizes: '(min-width: 1024px) 560px, 100vw', cls: 'aspect-[3/4] w-full object-cover' })}</div>`).join('')}
+      ${onSale ? `<span class="absolute left-5 top-5 rounded-full bg-ivory/90 px-3 py-1 text-xs font-medium text-brand backdrop-blur">Save ${money(p.regularPrice - p.salePrice)}</span>` : ''}
     </div>
   </div>`;
 
-  const info = `<div class="lg:pt-4">
-    <h1 class="text-4xl font-medium md:text-[40px]">${esc(p.name)}</h1>
+  const accordion = (title, html, open = false) => `<details class="group border-b border-line" ${open ? 'open' : ''}>
+    <summary class="flex items-center justify-between py-5 font-serif text-xl text-ink transition hover:text-brand"><span>${title}</span><span class="faq-arrow text-taupe transition-transform duration-300">${icon('plus', 'h-5 w-5')}</span></summary>
+    <div class="pb-6 text-[15px] leading-relaxed">${html}</div>
+  </details>`;
+
+  const info = `<div class="lg:sticky lg:top-28 lg:self-start" data-rise style="--d:2">
+    ${cats.length ? `<p class="eyebrow">${cats.map((c) => esc(c.name)).join(' · ')}</p>` : ''}
+    <h1 class="mt-3 font-serif text-4xl leading-[1.08] md:text-5xl">${esc(p.name)}</h1>
     <div class="mt-5">${price(p, 'lg')}</div>
+    <p class="mt-1 text-sm text-taupe">Inclusive of all taxes · Free shipping across India</p>
     ${p.shortDescription ? `<div class="prose-content mt-6">${p.shortDescription}</div>` : ''}
-    <p class="mt-4 flex items-center gap-2 text-sm ${p.inStock ? 'text-green-700' : 'text-red-700'}">${icon(p.inStock ? 'check' : 'close', 'h-4 w-4')}${p.inStock ? 'In stock' : 'Out of stock'}</p>
-    <form class="mt-8 space-y-4" data-product-form="${p.id}" novalidate>
+    <form class="mt-8 space-y-6 border-t border-line pt-8" data-product-form="${p.id}" novalidate>
       ${sizePicker(p, `p${p.id}`)}
-      <p class="pt-2 text-sm font-medium text-ink">Quantity</p>
-      <div class="inline-flex items-center rounded-md border-2 border-brand" data-qty>
-        <button type="button" class="flex h-11 w-11 items-center justify-center text-muted hover:text-brand" data-qty-dec aria-label="Decrease quantity">${icon('minus', 'h-4 w-4')}</button>
-        <label class="sr-only" for="qty-${p.id}">Quantity</label>
-        <input id="qty-${p.id}" name="qty" type="number" min="1" max="99" value="1" inputmode="numeric" class="h-11 w-12 bg-transparent text-center text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none">
-        <button type="button" class="flex h-11 w-11 items-center justify-center text-muted hover:text-brand" data-qty-inc aria-label="Increase quantity">${icon('plus', 'h-4 w-4')}</button>
+      <div>
+        <p class="text-sm text-ink">Quantity</p>
+        <div class="mt-3 inline-flex items-center rounded-full border border-line bg-white" data-qty>
+          <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-taupe hover:text-brand" data-qty-dec aria-label="Decrease quantity">${icon('minus', 'h-4 w-4')}</button>
+          <label class="sr-only" for="qty-${p.id}">Quantity</label>
+          <input id="qty-${p.id}" name="qty" type="number" min="1" max="99" value="1" inputmode="numeric" class="h-11 w-10 bg-transparent text-center text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none">
+          <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full text-taupe hover:text-brand" data-qty-inc aria-label="Increase quantity">${icon('plus', 'h-4 w-4')}</button>
+        </div>
       </div>
       <div class="flex gap-3">
-        <button type="submit" class="btn-outline flex-1 py-4" ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button>
-        <button type="button" class="group/wl inline-flex w-14 shrink-0 items-center justify-center rounded-md border-2 border-line text-ink transition hover:border-brand hover:text-brand aria-pressed:border-brand aria-pressed:text-brand" data-wishlist="${p.id}" aria-pressed="false" aria-label="Add to wishlist">${icon('heart', 'h-5 w-5 group-aria-pressed/wl:fill-current')}</button>
+        <button type="submit" class="btn-brand flex-1 py-4" ${p.inStock ? '' : 'disabled'}>${p.inStock ? `${icon('bag', 'h-4 w-4')} Add to bag` : 'Sold out'}</button>
+        <button type="button" class="group/wl inline-flex w-14 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-brand hover:text-brand aria-pressed:border-brand aria-pressed:text-brand" data-wishlist="${p.id}" aria-pressed="false" aria-label="Add to wishlist">${icon('heart', 'h-5 w-5 group-aria-pressed/wl:fill-current')}</button>
       </div>
-      <button type="button" class="btn-brand w-full py-4" data-buy-now="${p.id}" ${p.inStock ? '' : 'disabled'}>Buy now</button>
+      <button type="button" class="btn-outline w-full py-4" data-buy-now="${p.id}" ${p.inStock ? '' : 'disabled'}>Buy now</button>
+      <div class="rounded-3xl bg-soft p-2 pl-5">
+        <div class="flex items-center gap-4">
+          <p class="min-w-0 flex-1 text-[13px] leading-snug text-muted">Want a different size, length or colour?</p>
+          <a ${waAttrs(settings, `Hi ${settings.siteName}, I'd like to customise "${p.name}".\n${settings.siteUrl}${productUrl(p)}`)} class="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-dark px-5 py-3 text-[14px] font-medium text-ivory transition hover:bg-brand" data-wa-customise="${esc(p.name)}">${icon('whatsapp', 'h-4 w-4')} Customise order</a>
+        </div>
+      </div>
     </form>
-    <dl class="mt-10 space-y-2 border-t border-line pt-6 text-[15px]">
-      ${p.sku ? `<div class="flex gap-2"><dt class="font-semibold text-ink">SKU:</dt><dd>${esc(p.sku)}</dd></div>` : ''}
-      <div class="flex gap-2"><dt class="font-semibold text-ink">Categor${cats.length > 1 ? 'ies' : 'y'}:</dt><dd>${cats.map((c) => `<a href="/product-category/${c.slug}/" class="text-ink hover:text-brand">${esc(c.name)}</a>`).join(', ')}</dd></div>
-    </dl>
-    <ul class="mt-6 grid gap-3 rounded-lg bg-soft p-5 text-sm sm:grid-cols-2">
-      <li class="flex items-center gap-2">${icon('check', 'h-4 w-4 text-brand')}Free shipping in India</li>
-      <li class="flex items-center gap-2">${icon('check', 'h-4 w-4 text-brand')}One day delivery available</li>
+    <ul class="mt-8 grid grid-cols-3 gap-3 text-center text-[12px] leading-snug">
+      <li class="rounded-2xl bg-soft px-2 py-4">${icon('truck', 'mx-auto mb-2 h-5 w-5 text-brand')}Free shipping<br>across India</li>
+      <li class="rounded-2xl bg-soft px-2 py-4">${icon('needle', 'mx-auto mb-2 h-5 w-5 text-brand')}Handcrafted<br>details</li>
+      <li class="rounded-2xl bg-soft px-2 py-4">${icon('chat', 'mx-auto mb-2 h-5 w-5 text-brand')}Sizing help<br>on request</li>
     </ul>
+    <div class="mt-8 border-t border-line">
+      ${accordion('Description', p.description || `<p>A ${cat ? esc(cat.name.toLowerCase()) : 'piece'} from ${esc(settings.siteName)}, where heritage artistry meets contemporary silhouettes. Each piece is finished with care – the details, borders and motifs are made to be noticed up close.</p>`, true)}
+      ${accordion('Size &amp; fit', `<p>Available in ${(p.sizes || []).map(esc).join(', ') || 'multiple sizes'}. Check the <button type="button" class="text-brand underline underline-offset-4" data-open-size-chart>size chart</button> for bust, waist, hip and shoulder measurements. Between two sizes? Choose the larger one.</p>`)}
+      ${accordion('Shipping &amp; returns', `<p>Free shipping on all orders within India, with one-day delivery in select cities. Track every step in <a href="/account/" class="text-brand underline underline-offset-4">My orders</a>. See our <a href="/refund-returns/" class="text-brand underline underline-offset-4">refund &amp; returns policy</a> for details.</p>`)}
+      ${accordion('Care', '<p>Gentle hand wash or dry clean to protect embroidery and prints. Dry in shade, and iron on low heat on the reverse side.</p>')}
+    </div>
   </div>`;
 
-  const desc = p.description ? `<section class="container-site pt-16"><h2 class="mb-6 text-2xl font-medium">Description</h2><div class="prose-content">${p.description}</div></section>` : '';
-
-  const body = `<div class="container-site pb-2 pt-14 text-center md:pt-24">
-  <p class="mb-3 text-4xl font-medium text-ink md:text-[45px]" aria-hidden="true">Shop</p>
-  ${breadcrumbs([HOME, cat ? { label: cat.name, href: `/product-category/${cat.slug}/` } : { label: 'Shop', href: '/shop/' }, { label: p.name }])}
-</div>
-<section class="container-site grid grid-cols-1 gap-10 pt-8 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:gap-12 lg:px-[50px]">
+  const body = `<div class="container-site pt-8 md:pt-12" data-rise>${breadcrumbs([HOME, cat ? { label: cat.name, href: `/product-category/${cat.slug}/` } : { label: 'Shop', href: '/shop/' }, { label: p.name }])}</div>
+<section class="container-site grid grid-cols-1 gap-10 pt-6 md:pt-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-16">
   ${gallery}
   ${info}
 </section>
-${desc}
-<section class="container-site pt-16 md:pt-24">
-  <h2 class="section-title mb-10">You may also like</h2>
-  <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-[30px] lg:grid-cols-4">${more.map((x) => productCard(x)).join('')}</div>
+<section class="container-site pt-24 md:pt-32">
+  ${sectionHead({ eyebrow: 'Complete the look', title: 'You may also love' })}
+  <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">${more.map((x) => `<div data-reveal>${productCard(x)}</div>`).join('')}</div>
 </section>`;
 
   const jsonLd = {
@@ -234,52 +627,55 @@ ${desc}
   return { meta: { title: p.name, description: `${p.name} – ${cat ? cat.name : ''} at ${settings.siteName}. Now ${money(priceOf(p))}. Free shipping in India.`, image: imgUrl(p.image, 1200), jsonLd }, body };
 }
 
-/* ------------------------------------------------------------------ ABOUT */
+/* ------------------------------------------------------------------ OUR STORY (/about/) */
 export function about(ctx) {
+  const st = ctx.pages.story;
   const a = ctx.pages.about;
-  const row = (r, i) => {
-    const imageLeft = i % 2 === 0;
-    const img = `<div class="${imageLeft ? 'lg:pr-0' : 'lg:order-2'}">${productImg(r.image, { alt: '', sizes: '(min-width: 1024px) 50vw, 100vw', cls: `aspect-[3/4] w-full object-cover lg:aspect-[662/882] ${imageLeft ? 'lg:rounded-r-lg' : 'lg:rounded-l-lg'}` })}</div>`;
-    const text = `<div class="flex items-center px-4 sm:px-6 ${imageLeft ? 'lg:pl-0 lg:pr-20' : 'lg:order-1 lg:justify-end lg:pl-[70px]'}">
-      <div class="${imageLeft ? 'flex w-full items-start' : 'flex w-full flex-row-reverse items-start'}">
-        <span class="mt-4 hidden h-px flex-1 bg-line lg:block lg:max-w-[200px]" aria-hidden="true"></span>
-        <div class="max-w-[500px]">
-          <h2 class="mb-6 text-2xl font-medium leading-snug text-brand md:text-[26px]">${esc(r.title)}</h2>
-          <p>${esc(r.text)}</p>
-          <img src="${IMG}/misc/${r.signature}" alt="Signature of ${esc(r.name)}" width="194" height="70" loading="lazy" class="mt-10 h-[70px] w-auto">
-        </div>
-      </div>
-    </div>`;
-    return `<div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-0 ${i ? 'mt-16 lg:-mt-[170px]' : ''}">${img}${text}</div>`;
-  };
-  const body = `${pageTitle('About', [HOME, { label: 'About' }])}
-<section class="mx-auto max-w-[1300px] px-4 py-14 text-center sm:px-6 md:py-20">
-  <h2 class="section-title mb-4">${esc(a.intro.title)}</h2>
-  <p class="text-base leading-[1.7]">${esc(a.intro.text)}</p>
-  <p class="mt-8 text-sm uppercase tracking-[0.3em]">${esc(a.intro.author)}</p>
-</section>
-<section class="pb-16 md:pb-20">${a.rows.map(row).join('')}</section>
-<section class="bg-[#F8F8F8]">
-  <div class="container-site grid items-center gap-10 py-16 md:py-24 lg:grid-cols-[400px_1fr] lg:gap-[90px]">
-    <div><h2 class="section-title mb-5">${esc(a.affiliates.title)}</h2><p>${esc(a.affiliates.text)}</p></div>
-    <ul class="grid grid-cols-3 items-center gap-x-6 gap-y-8 sm:grid-cols-4">${a.affiliates.logos.map((l) => `<li><img src="${IMG}/affiliates/${l}" alt="" width="150" height="50" loading="lazy" class="h-[50px] w-auto opacity-60 grayscale transition hover:opacity-100"></li>`).join('')}</ul>
+  const hero = ctx.pages.home.hero;
+  const body = `<section class="container-site pt-10 md:pt-16">
+  <div data-rise>${breadcrumbs([HOME, { label: 'Our story' }])}</div>
+  <div class="mt-10 grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-16">
+    <h1 class="display text-balance" data-rise style="--d:1">${accent(a.title, 'craft')}</h1>
+    <p class="lead max-w-xl" data-rise style="--d:2">${esc(hero.text)}</p>
   </div>
+  <div class="mt-12 grid grid-cols-[1.7fr_1fr] items-end gap-3 sm:gap-6 md:mt-16">
+    <figure data-rise style="--d:3">${driftPhoto(a.images[0], { alt: 'Paloveenaa – the collection', eager: true, sizes: '(min-width: 1024px) 750px, 62vw', frame: 'aspect-[4/3.4] rounded-t-[50%_40%] rounded-b-[1.75rem] bg-sand', pos: 'object-[50%_20%]' })}</figure>
+    <figure data-rise style="--d:4">${driftPhoto(a.images[1], { alt: '', sizes: '(min-width: 1024px) 440px, 36vw', frame: `aspect-[3/4.6] ${ARCH} bg-sand`, pos: 'object-top' })}</figure>
+  </div>
+</section>
+${storySection(ctx, { withLink: false })}
+${essenceSection(ctx)}
+${craftSection(ctx)}
+<section class="container-site pb-6 pt-4 text-center md:pt-8" data-reveal>
+  <div class="mx-auto flex max-w-[14rem] items-center gap-4"><span class="h-px flex-1 bg-line"></span><img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="h-8 w-8"><span class="h-px flex-1 bg-line"></span></div>
+  <p class="section-title mx-auto mt-8 max-w-2xl text-balance">${accent('Heritage artistry, ready to be worn.', 'ready')}</p>
+  <a href="/shop/" class="btn-brand btn-arrow mt-10">Shop the collection ${icon('arrowRight', 'h-4 w-4')}</a>
 </section>`;
-  return { meta: { title: 'About', description: a.intro.title + ' – ' + ctx.settings.siteName }, body };
+  return { meta: { title: 'Our story', description: `${st.title} – ${hero.text}`.slice(0, 300) }, body };
 }
 
 /* ------------------------------------------------------------------ FAQ */
 export function faq(ctx) {
-  const body = `${pageTitle('Faq', [HOME, { label: 'Faq' }])}
-<section class="mx-auto max-w-[700px] px-4 py-14 sm:px-6 md:py-20">
-  ${ctx.pages.faq
-    .map(
-      (f, i) => `<details class="group border-b border-[#cfcfcf]" name="faq"${i === 0 ? ' open' : ''}>
-    <summary class="flex cursor-pointer items-center justify-between gap-4 px-6 py-7 text-xl font-medium text-ink transition hover:text-brand md:text-2xl"><span>${esc(f.q)}</span><span class="faq-arrow shrink-0 text-brand transition-transform">${icon('arrowDown', 'h-5 w-5')}</span></summary>
-    <p class="px-6 pb-8">${esc(f.a)}</p>
-  </details>`
-    )
-    .join('')}
+  const s = ctx.settings;
+  const body = `${pageTitle('Questions, answered', [HOME, { label: 'FAQ' }], { text: 'Everything about sizing, orders and delivery. Can’t find what you’re looking for? We’re a message away.' })}
+<section class="container-site grid gap-10 pb-6 lg:grid-cols-[1fr_340px] lg:gap-16">
+  <div class="space-y-3">
+    ${ctx.pages.faq
+      .map(
+        (f, i) => `<details class="group rounded-3xl border border-line bg-white px-6 transition open:shadow-card sm:px-8" name="faq"${i === 0 ? ' open' : ''} data-reveal>
+      <summary class="flex items-center justify-between gap-6 py-6 font-serif text-xl text-ink transition hover:text-brand md:text-[1.4rem]"><span>${esc(f.q)}</span><span class="faq-arrow flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-soft text-brand transition-transform duration-300">${icon('plus', 'h-4 w-4')}</span></summary>
+      <p class="pb-7 text-[15.5px] leading-relaxed">${esc(f.a)}</p>
+    </details>`
+      )
+      .join('')}
+  </div>
+  <aside class="h-max rounded-4xl bg-brand p-8 text-ivory/85 lg:sticky lg:top-28" data-reveal>
+    <p class="eyebrow !text-ivory/55">Still wondering?</p>
+    <p class="mt-4 font-serif text-3xl leading-snug text-ivory">We’re happy to help.</p>
+    <p class="mt-3 text-[15px] leading-relaxed">Sizing, styling or an order – write to us and we’ll get back to you soon.</p>
+    <a href="/contact/" class="mt-7 inline-flex items-center gap-2 rounded-full bg-ivory px-6 py-3 text-sm font-medium text-brand-dark transition hover:bg-white">Contact us ${icon('arrowRight', 'h-4 w-4')}</a>
+    <p class="mt-5 text-sm"><a href="mailto:${esc(s.email)}" class="underline underline-offset-4">${esc(s.email)}</a></p>
+  </aside>
 </section>`;
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -293,24 +689,27 @@ export function faq(ctx) {
 export function contact(ctx) {
   const c = ctx.pages.contact;
   const s = ctx.settings;
-  const body = `${pageTitle('Contact', [HOME, { label: 'Contact' }])}
-<section class="container-site grid gap-12 py-14 md:py-20 lg:grid-cols-[504px_1fr] lg:gap-[50px]">
-  <div>${productImg(c.image, { alt: 'Paloveenaa outfit', sizes: '(min-width: 1024px) 504px, 100vw', eager: true, cls: 'aspect-[3/4] w-full rounded-lg object-cover' })}</div>
-  <div class="lg:pt-10">
-    <h2 class="section-title mb-4">${esc(c.title)}</h2>
-    <p>${esc(c.text)}</p>
-    <ul class="mt-6 space-y-2 text-ink">
-      <li><a href="mailto:${esc(s.email)}" class="inline-flex items-center gap-2 hover:text-brand">${icon('mail', 'h-5 w-5 text-brand')}${esc(s.email)}</a></li>
-      ${s.phone ? `<li><a href="tel:${esc(s.phone.replace(/\s/g, ''))}" class="inline-flex items-center gap-2 hover:text-brand">${icon('phone', 'h-5 w-5 text-brand')}${esc(s.phone)}</a></li>` : ''}
-      ${s.address ? `<li class="inline-flex items-center gap-2">${icon('pin', 'h-5 w-5 text-brand')}${esc(s.address)}</li>` : ''}
+  const body = `${pageTitle(c.title, [HOME, { label: 'Contact' }], { text: c.text })}
+<section class="container-site grid gap-8 pb-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+  <figure class="rounded-[2.25rem] bg-sand p-3 shadow-card" data-reveal>
+    ${driftPhoto(c.image, { alt: 'Paloveenaa – yellow anarkali with dupatta', sizes: '(min-width: 1024px) 480px, 90vw', frame: 'aspect-[4/5] rounded-[1.75rem]' })}
+  </figure>
+  <div class="card p-7 sm:p-10" data-reveal>
+    <p class="eyebrow">${esc(c.eyebrow || 'Get in touch')}</p>
+    <ul class="mt-5 flex flex-wrap gap-3 text-sm text-ink">
+      <li><a href="mailto:${esc(s.email)}" class="pill gap-2 hover:border-brand">${icon('mail', 'h-4 w-4 text-brand')}${esc(s.email)}</a></li>
+      ${s.phone ? `<li><a href="tel:${esc(s.phone.replace(/\s/g, ''))}" class="pill gap-2 hover:border-brand">${icon('phone', 'h-4 w-4 text-brand')}${esc(s.phone)}</a></li>` : ''}
+      ${s.address ? `<li class="pill gap-2">${icon('pin', 'h-4 w-4 text-brand')}${esc(s.address)}</li>` : ''}
     </ul>
-    <form class="mt-8 space-y-5" data-form="contact" novalidate>
+    <form class="mt-8 space-y-4" data-form="contact" novalidate>
       ${honeypot}
-      <div><label for="c-name" class="sr-only">Name</label><input id="c-name" name="name" required autocomplete="name" placeholder="Name*" class="field"></div>
-      <div><label for="c-email" class="sr-only">Email</label><input id="c-email" name="email" type="email" required autocomplete="email" placeholder="Email*" class="field"></div>
-      <div><label for="c-msg" class="sr-only">Your message</label><textarea id="c-msg" name="message" rows="6" required placeholder="Your Message" class="field resize-y"></textarea></div>
-      <label class="flex items-center gap-3 text-[15px]"><input type="checkbox" name="remember" class="h-4 w-4 accent-brand" data-remember> Save my name and email in this browser.</label>
-      <button type="submit" class="btn-brand px-[88px] py-[18px]">Submit Now</button>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label for="c-name" class="field-label">Name</label><input id="c-name" name="name" required autocomplete="name" placeholder="Your name" class="field"></div>
+        <div><label for="c-email" class="field-label">Email</label><input id="c-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="field"></div>
+      </div>
+      <div><label for="c-msg" class="field-label">Message</label><textarea id="c-msg" name="message" rows="6" required placeholder="How can we help?" class="field resize-y"></textarea></div>
+      <label class="flex items-center gap-3 text-sm"><input type="checkbox" name="remember" class="h-4 w-4 accent-brand" data-remember> Save my name and email in this browser.</label>
+      <button type="submit" class="btn-brand btn-arrow">Send message ${icon('arrowRight', 'h-4 w-4')}</button>
       <p class="text-sm" data-form-status role="status"></p>
     </form>
   </div>
@@ -318,26 +717,29 @@ export function contact(ctx) {
   return { meta: { title: 'Contact', description: `Contact ${s.siteName} – ${s.email}` }, body };
 }
 
-/* ------------------------------------------------------------------ BLOG */
+/* ------------------------------------------------------------------ JOURNAL (blog) */
 export function blogIndex(ctx) {
-  const body = `${pageTitle('Blog', [HOME, { label: 'Blog' }])}
-<section class="mx-auto max-w-[1060px] px-4 py-14 sm:px-6 md:py-20">
-  <div class="grid gap-[30px] md:grid-cols-2">${ctx.blog.posts.map((p, i) => blogCard(p, { eager: i < 2 })).join('')}</div>
+  const body = `${pageTitle('Notes on style & craft', [HOME, { label: 'Journal' }], { text: 'Stories about the pieces we make, the crafts behind them, and how to wear them.' })}
+<section class="container-site pb-6">
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">${ctx.blog.posts.map((p, i) => blogCard(p, { eager: i < 2 })).join('')}</div>
 </section>`;
-  return { meta: { title: 'Blog' }, body };
+  return { meta: { title: 'Journal' }, body };
 }
 
 export function blogPost(ctx, post) {
-  const others = ctx.blog.posts.filter((p) => p.id !== post.id).slice(0, 2);
-  const body = `${pageTitle(post.title, [HOME, { label: 'Blog', href: '/blog/' }, { label: post.title }], { banner: false })}
-<article class="mx-auto max-w-[1120px] px-4 sm:px-6">
-  <div class="relative overflow-hidden rounded-lg">
-    ${anyImg(post.image, { alt: post.title, eager: true, sizes: '(min-width: 1120px) 1080px, 100vw', cls: 'aspect-[16/9] w-full object-cover' })}
-    <time datetime="${post.date}" class="absolute left-7 top-7 rounded bg-brand px-2.5 py-1 text-lg text-white">${formatDate(post.date)}</time>
+  const others = ctx.blog.posts.filter((p) => p.id !== post.id).slice(0, 3);
+  const body = `<section class="container-site pt-12 text-center md:pt-20">
+  <div data-rise>${breadcrumbs([HOME, { label: 'Journal', href: '/blog/' }, { label: 'Story' }], { center: true })}</div>
+  <time datetime="${post.date}" class="eyebrow mt-8 block" data-rise style="--d:1">${formatDate(post.date)}</time>
+  <h1 class="mx-auto mt-5 max-w-4xl font-serif text-4xl leading-[1.08] text-balance md:text-6xl" data-rise style="--d:2">${esc(post.title)}</h1>
+</section>
+<article class="container-site pt-12">
+  <div class="overflow-hidden rounded-[2.25rem] bg-sand" data-rise style="--d:3">
+    ${anyImg(post.image, { alt: post.title, eager: true, sizes: '(min-width: 1200px) 1200px, 100vw', cls: 'aspect-[16/9] w-full object-cover' })}
   </div>
-  <div class="prose-content mx-auto max-w-[1000px] pt-10">${post.content}</div>
+  <div class="prose-content mx-auto max-w-[720px] pt-14">${post.content}</div>
 </article>
-${others.length ? `<section class="mx-auto max-w-[1060px] px-4 pt-16 sm:px-6 md:pt-24"><h2 class="section-title mb-10 text-center">More from the blog</h2><div class="grid gap-[30px] md:grid-cols-2">${others.map((p) => blogCard(p)).join('')}</div></section>` : ''}`;
+${others.length ? `<section class="container-site pt-24 md:pt-32">${sectionHead({ eyebrow: 'Journal', title: 'Keep reading' })}<div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">${others.map((p) => blogCard(p)).join('')}</div></section>` : ''}`;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, datePublished: post.date, image: ctx.settings.siteUrl + imgUrl(post.image, 1280), author: { '@type': 'Organization', name: ctx.settings.siteName } };
   return { meta: { title: post.title, description: post.excerpt.slice(0, 160), image: imgUrl(post.image, 1280), jsonLd }, body };
 }

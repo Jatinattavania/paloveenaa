@@ -10,7 +10,7 @@
 //     so attackers can't use the site to discover customers' emails.
 //   - Sessions are short-lived tokens (1 hour) refreshed by Firebase. Nothing sensitive is stored by us.
 //   - Everything from the account is shown with textContent (never as HTML).
-import { auth, configured, link, fbConfig } from './fb.js';
+import { auth, configured, link, fbConfig, emulators } from './fb.js';
 import { db, doc, getDoc, writeBatch, setDoc, serverTimestamp, loadProfile } from './db.js';
 import {
   RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber, onAuthStateChanged, signOut,
@@ -19,8 +19,12 @@ import {
   applyActionCode, checkActionCode, verifyPasswordResetCode, confirmPasswordReset,
 } from '../vendor/firebase-13.1.0/firebase-auth.js';
 
-// Never run the sign-in UI inside someone else's frame (clickjacking). app.js also hides the page.
-if (window.top !== window.self) throw new Error('Refusing to run inside a frame');
+// Never run the sign-in UI inside someone else's frame (clickjacking). The login page has no app.js,
+// so hide the page here too.
+if (window.top !== window.self) {
+  document.documentElement.style.display = 'none';
+  throw new Error('Refusing to run inside a frame');
+}
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -94,6 +98,7 @@ const MESSAGES = {
   'auth/requires-recent-login': 'For your security, please sign out and sign in again, then try once more.',
   // Our own checks
   'paloveena/phone-registered': 'This mobile number is already registered with an account. Please sign in instead.',
+  'paloveena/phone-claim-denied': 'We couldn’t save this mobile number. It may already be linked to an account, or Firebase account storage may not be available. If you haven’t used it before, please contact support.',
   'paloveena/no-account': 'No account is registered with this mobile number. Please create an account first.',
 };
 const message = (err) => MESSAGES[err?.code] || 'Something went wrong. Please try again.';
@@ -125,7 +130,7 @@ function disableAll(root) {
 /**
  * Saves the profile and claims the mobile number for this account. The database refuses a number that
  * another account already has (security rules), which is how "one account per mobile" works without SMS.
- * @returns {Promise<'ok'|'phone-taken'>}
+ * @returns {Promise<'ok'|'claim-denied'>}
  */
 async function saveProfile(user, { firstName, lastName, phone }) {
   const batch = writeBatch(db);
@@ -134,7 +139,7 @@ async function saveProfile(user, { firstName, lastName, phone }) {
   try {
     await batch.commit();
   } catch (err) {
-    if (err?.code === 'permission-denied') return 'phone-taken';
+    if (err?.code === 'permission-denied') return 'claim-denied';
     throw err;
   }
   await setDoc(doc(db, 'users', user.uid), {
@@ -372,7 +377,13 @@ function initLogin(root) {
     e.target.disabled = true;
     try {
       await withContinueUrl((s) => sendPasswordResetEmail(auth, email, s), '/login/');
-      setStatus(status, 'If an account exists for this email, we’ve sent a link to reset your password.', true);
+      setStatus(
+        status,
+        emulators?.auth
+          ? 'Local testing only: no email is sent. Find the password-reset link in the terminal running Firebase Auth Emulator.'
+          : 'If an account exists for this email, we’ve sent a link to reset your password.',
+        true,
+      );
     } catch (err) {
       if (['auth/user-not-found', 'auth/invalid-credential'].includes(err?.code)) {
         setStatus(status, 'If an account exists for this email, we’ve sent a link to reset your password.', true);
@@ -485,10 +496,10 @@ function initRegister(root) {
         throw restart(err?.code);
       }
       await updateProfile(cred.user, { displayName: `${pending.firstName} ${pending.lastName}` });
-      if ((await saveProfile(cred.user, { ...pending, phone: cred.user.phoneNumber })) === 'phone-taken') {
+      if ((await saveProfile(cred.user, { ...pending, phone: cred.user.phoneNumber })) === 'claim-denied') {
         await cred.user.delete().catch(() => signOut(auth));
         registering = false;
-        throw restart('paloveena/phone-registered');
+        throw restart('paloveena/phone-claim-denied');
       }
       withContinueUrl((s) => sendEmailVerification(cred.user, s), '/account/').catch(() => {}); // best effort; can be resent from the account page
       pending = null;
@@ -516,9 +527,9 @@ function initRegister(root) {
       return fail(message(err), err?.code === 'auth/email-already-in-use' ? form.email : null);
     }
     try {
-      if ((await saveProfile(user, { ...pending, phone })) === 'phone-taken') {
+      if ((await saveProfile(user, { ...pending, phone })) === 'claim-denied') {
         await user.delete().catch(() => signOut(auth)); // remove the half-made account
-        return fail(MESSAGES['paloveena/phone-registered'], form.phone);
+        return fail(MESSAGES['paloveena/phone-claim-denied'], form.phone);
       }
       await updateProfile(user, { displayName: `${pending.firstName} ${pending.lastName}` });
       withContinueUrl((s) => sendEmailVerification(user, s), '/account/').catch(() => {});
@@ -561,25 +572,56 @@ function initAccount(root) {
     return;
   }
   const status = $('[data-account-status]', root);
+
+  // "My details" / "My orders" tabs (arrow keys supported). /account/#orders opens the orders tab.
+  const tabs = $$('[data-acc-tab]', root);
+  const select = (id) => {
+    tabs.forEach((t) => {
+      const on = t.dataset.accTab === id;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      $(`[data-acc-panel="${t.dataset.accTab}"]`, root).hidden = !on;
+    });
+    history.replaceState(null, '', id === 'orders' ? '#orders' : location.pathname);
+  };
+  tabs.forEach((t) => {
+    t.addEventListener('click', () => select(t.dataset.accTab));
+    t.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const i = (tabs.indexOf(t) + 1) % tabs.length; // two tabs: either arrow switches
+      select(tabs[i].dataset.accTab);
+      tabs[i].focus();
+    });
+  });
+  if (location.hash === '#orders') select('orders');
+
   const fmt = (s) => (s ? new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
 
   // textContent (never innerHTML) for anything that comes from the account.
   function render(user, profile) {
-    const name = user.displayName || (profile ? `${profile.firstName} ${profile.lastName}` : '');
-    $('[data-account-greeting]', root).textContent = name ? `, ${name.split(' ')[0]}` : '';
+    const name = (user.displayName || (profile ? `${profile.firstName} ${profile.lastName}` : '')).trim();
+    $('[data-account-greeting]', root).textContent = name ? name.split(' ')[0] : '';
+    $('[data-greeting-wrap]', root).hidden = !name;
+    // Round badge with the customer's initials (or the first letter of their email).
+    const initials = name ? name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : (user.email || '?')[0];
+    $('[data-account-initials]', root).textContent = initials.toUpperCase();
     $('[data-account-name]', root).textContent = name || '—';
+    const card = $('[data-account-fullname]', root);
+    if (card) card.textContent = name || user.email || '';
     $('[data-account-email]', root).textContent = user.email || 'Not added';
+    const pill = (ok) => `ml-1.5 inline-block rounded-full px-2 py-0.5 align-middle text-[11px] font-medium ${ok ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`;
     const badge = $('[data-email-badge]', root);
     badge.hidden = !user.email;
     badge.textContent = user.emailVerified ? 'Verified' : 'Not verified';
-    badge.className = `ml-2 rounded px-1.5 py-0.5 text-xs font-medium ${user.emailVerified ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`;
+    badge.className = pill(user.emailVerified);
     $('[data-email-unverified]', root).hidden = !user.email || user.emailVerified;
     const phone = user.phoneNumber || profile?.phone || '';
     $('[data-account-phone]', root).textContent = phone ? pretty(phone) : 'Not added';
     const phoneBadge = $('[data-phone-badge]', root);
-    phoneBadge.hidden = !phone;
+    // Without SMS (free plan) numbers can't be verified, so don't show a "Not verified" warning then.
+    phoneBadge.hidden = !phone || (!user.phoneNumber && !REQUIRE_SMS);
     phoneBadge.textContent = user.phoneNumber ? 'Verified' : 'Not verified';
-    phoneBadge.className = `ml-2 rounded px-1.5 py-0.5 text-xs font-medium ${user.phoneNumber ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`;
+    phoneBadge.className = pill(Boolean(user.phoneNumber));
     // SMS verification is only offered once SMS is switched on (Blaze plan).
     $('[data-verify-phone-card]', root).hidden = Boolean(user.phoneNumber) || !REQUIRE_SMS;
     $('[data-account-since]', root).textContent = fmt(user.metadata.creationTime);
@@ -599,7 +641,7 @@ function initAccount(root) {
     render(auth.currentUser || user, profile);
     // Owner / staff get a button to the admin panel. (The panel and database check this again –
     // the button is only a shortcut.)
-    getDoc(doc(db, '_access', 'staff')).then(() => ($('[data-admin-link]', root).hidden = false)).catch(() => {});
+    getDoc(doc(db, '_access', 'viewer')).then(() => ($('[data-admin-link]', root).hidden = false)).catch(() => {});
     if (ready) return;
     ready = true;
     otpFlow($('[data-verify-phone-card] [data-otp-block]', root), {
