@@ -188,7 +188,7 @@ function orderCard(o) {
           const src = safeImage(l.image);
           const qty = Number(l.qty) || 0;
           return `<li class="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-          <span class="block w-12 shrink-0 overflow-hidden rounded-xl bg-sand">${src ? `<img src="${src}" alt="" width="56" height="75" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-top">` : '<span class="block aspect-[3/4]"></span>'}</span>
+          <span class="block w-12 shrink-0 overflow-hidden rounded-frame bg-sand">${src ? `<img src="${src}" alt="" width="56" height="75" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover object-top">` : '<span class="block aspect-[3/4]"></span>'}</span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-[15px] text-ink">${esc(l.name)}</span>
             <span class="mt-0.5 block text-[13px] text-taupe">${l.size ? `Size ${esc(l.size)} · ` : ''}Qty ${qty}</span>

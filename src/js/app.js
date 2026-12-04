@@ -416,6 +416,29 @@ $$('[data-coll]').forEach((root) => {
   items.forEach((el) => ['mouseenter', 'focus'].forEach((ev) => el.addEventListener(ev, () => show(el.dataset.collItem))));
 });
 
+// Client review videos (home): press to play with sound; only one plays at a time; pauses when scrolled away.
+// The page only loads the cover pictures – a video downloads when it is played (preload="none").
+const reviewVideos = $$('[data-review-video]');
+if (reviewVideos.length) {
+  const card = (v) => v.closest('[data-review]');
+  const idle = (v) => { v.controls = false; card(v).querySelector('[data-review-play]').hidden = false; };
+  reviewVideos.forEach((v) => {
+    const btn = card(v).querySelector('[data-review-play]');
+    btn.addEventListener('click', () => {
+      reviewVideos.forEach((o) => { if (o !== v && !o.paused) o.pause(); });
+      btn.hidden = true;
+      v.controls = true;
+      v.play().catch(() => idle(v));
+    });
+    v.addEventListener('play', () => reviewVideos.forEach((o) => { if (o !== v && !o.paused) o.pause(); }));
+    v.addEventListener('ended', () => { v.currentTime = 0; idle(v); });
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (!e.isIntersecting && !e.target.paused) e.target.pause(); }), { threshold: 0.25 });
+    reviewVideos.forEach((v) => io.observe(v));
+  }
+}
+
 const siteHeader = $('[data-site-header]');
 if (siteHeader) {
   const onScroll = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 8);

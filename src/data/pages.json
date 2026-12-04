@@ -13,9 +13,9 @@
       "text": "Paloveenaa is a mother-in-law and daughter-in-law led clothing label rooted in emotion, tradition, and timeless style. Born from the journey of Kaaj Button and inspired by the women who shaped it, the brand brings old crafts, prints, and embroideries into elegant, contemporary silhouettes.",
       "primary": { "text": "Shop Collection", "link": "/shop/" },
       "secondary": { "text": "Discover Our Story", "link": "/about/" },
-      "_images": "Three photos in arches under the headline: left, centre (largest), right.",
-      "images": ["IMG_2690", "IMG_2652", "IMG_2759"],
-      "seal": "Handcrafted with grace · Paloveenaa · "
+      "notes": ["Handcrafted details", "Sizing help on request", "Free shipping across India"],
+      "_images": "Three photos beside the headline: small top-right, large left, small bottom-right. Each links to the product that uses that photo.",
+      "images": ["IMG_2690", "IMG_2652", "IMG_2759"]
     },
 
     "ribbon": ["Warli-inspired art", "Block printing", "Zari work", "Patchwork", "Thread work", "Embroidery", "Revived traditional motifs", "Modern heritage silhouettes"],
@@ -33,6 +33,19 @@
     },
 
     "latest": { "eyebrow": "New in", "title": "Freshly finished pieces" },
+
+    "reviews": {
+      "eyebrow": "Client stories",
+      "title": "Loved by the women who wear it",
+      "text": "Real clients, in their own words – and in their Paloveenaa pieces.",
+      "_items": "One card per video. source = the original file in /Videos; run `npm run videos` after adding or changing one (it makes the small web copy src/videos/<id>.mp4). name and quote are optional; posterAt = the second used for the cover picture.",
+      "items": [
+        { "id": "review-shruti", "source": "WhatsApp Video 2026-12-03 at 7.04.03 PM.mp4", "posterAt": 6, "name": "Shruti", "piece": "Mirror-work lehenga", "quote": "I'm very happy with the colour combination – it is exactly as I expected." },
+        { "id": "review-mitali", "source": "WhatsApp Video 2026-12-03 at 7.04.44 PM.mp4", "posterAt": 4, "name": "Dr. Mitali Gupta", "piece": "Three lehengas", "quote": "Got three lehengas! Still can't get over them!" },
+        { "id": "review-unboxing", "source": "WhatsApp Video 2026-12-03 at 7.05.13 PM.mp4", "posterAt": 6, "name": "", "piece": "Unboxing her lehenga", "quote": "They've customised it for me." },
+        { "id": "review-suit", "source": "WhatsApp Video 2026-12-03 at 7.06.07 PM.mp4", "posterAt": 6, "name": "", "piece": "Embroidered suit", "quote": "" }
+      ]
+    },
     "categories": { "eyebrow": "Shop by style", "title": "Find your silhouette" },
     "journal": { "eyebrow": "Journal", "title": "Notes on style & craft" }
   },

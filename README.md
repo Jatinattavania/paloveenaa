@@ -48,6 +48,33 @@ Without dev mode:
 
 **To add a product:** put its photos in `src/images/products/` (e.g. `IMG_3001.jpg`), run `npm run images`, then add an entry to `src/data/products.json` (copy an existing one and change `id`, `slug`, `name`, prices, `categories`, `image`, `gallery`). Run `npm run build`.
 
+**Shop-by-style icons:** each category in the shop page's style row shows a line icon (`src/templates/style-icons.mjs`), picked by its `slug`. A new category gets a hanger icon. To use another one, add `"icon": "anarkali"` (or `lehenga`, `coord-sets`, `indowestern`, `founders-favourite`, `all`) to that category in `src/data/products.json`.
+
+**Client review videos (home page):** put the original video in the `Videos/` folder (it isn't uploaded to GitHub), add an entry to `src/data/pages.json` → `home.reviews.items` (`id`, `source` = the file name, `name`, `piece`, `quote`, and `posterAt` = the second used for the cover picture), then run `npm run videos`. That makes a small web copy (`src/videos/<id>.mp4`, about 3–8 MB) and its cover picture. Visitors only download a video when they press play.
+
+**Fonts:** the site loads trimmed copies of its fonts in `src/fonts/`, containing only the characters it uses (English letters, accents, punctuation, ₹, €, arrows). The full fonts are kept in `src/fonts/source/`. If you ever need other symbols or accented letters, add them in `src/fonts.mjs` and run `npm run fonts`. Characters the fonts don't have, such as Hindi, still show, in the phone's own font.
+
+## "Try on" (AI, from an uploaded photo)
+
+Every product page has a **Try it on** button (and each product card a small **Try on** link). The customer uploads a full-length photo of themselves and an AI draws the outfit on them. They can hold a button to compare with their original photo, save or share the picture, and jump to the size picker.
+
+- **Testing only.** The AI is a free public demo on Hugging Face ([Leffa](https://huggingface.co/spaces/franciszzj/Leffa), MIT licence), set in `src/data/settings.json` → `tryon`. It takes about a minute, can be busy, and gives each internet connection roughly **one picture a day**. Customers are told when they've used theirs.
+- **Privacy.** The customer's photo is shrunk, stripped of hidden data (like GPS) and sent only to that AI service when they press *Create my look*. The site never stores it. The dialog says this.
+- To turn Try on off, remove the `tryon` block from `settings.json` and rebuild.
+- For a real launch, switch to a paid try-on service (e.g. FASHN AI) behind a small server that keeps the key secret.
+
+The outfit picture sent to the AI is a cut-out of the product photo (background, face and skin removed), made on this computer.
+
+**After adding or changing product photos**, prepare the try-on cut-outs (needs Google Chrome on this computer):
+
+```
+npm run tryon      # cuts the outfit out of the best front-facing photo of each new product
+npm run images     # copies the cut-outs into website/
+npm run build
+```
+
+The results are `src/images/tryon/` (the cut-outs) and `src/data/tryon.json` (which photo was used, and where the shoulders and hips are). `npm run tryon -- --force` redoes every product; `npm run tryon -- --only=product-9` does just one. A product with no suitable photo (it needs one where the model faces the camera with shoulders and hips visible) simply gets no Try on button.
+
 ## Orders, contact form and newsletter
 
 Static hosting has no server to receive orders, so these are sent in one of two ways (set in `src/data/settings.json` → `forms`):

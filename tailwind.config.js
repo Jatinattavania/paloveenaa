@@ -21,7 +21,7 @@ module.exports = {
         serif: ['Newsreader', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
       },
       maxWidth: { site: '1200px' },
-      borderRadius: { '4xl': '2rem', '5xl': '2.5rem' },
+      borderRadius: { '4xl': '2rem', '5xl': '2.5rem', frame: '3px' }, // frame = every photo on the site
       boxShadow: {
         card: '0 24px 60px -32px rgba(74, 44, 36, 0.28)',
         lift: '0 30px 70px -30px rgba(74, 44, 36, 0.38)',

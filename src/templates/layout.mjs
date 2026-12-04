@@ -16,7 +16,7 @@ const navItems = (ctx) => NAV.filter((n) => !n.feature || featureOn(ctx, n.featu
 const isActive = (href, path) =>
   href.includes('#') ? false : href === '/' ? path === '/' : path.startsWith(href) || (href === '/shop/' && /^\/(product|product-category)\//.test(path));
 
-function head(ctx, { title, description, image, canonical, jsonLd, noindex, scripts = [], referrer = 'strict-origin-when-cross-origin', bare = false }) {
+function head(ctx, { title, description, image, canonical, jsonLd, noindex, scripts = [], referrer = 'strict-origin-when-cross-origin', bare = false, italic = false }) {
   const { settings, v } = ctx;
   const fullTitle = title ? `${title} – ${settings.siteName}` : `${settings.siteName} – Heritage artistry, reimagined for the modern woman`;
   const desc = description || settings.description;
@@ -43,7 +43,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="apple-touch-icon" href="${IMG}/brand/favicon.png">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/styles.css?v=${v}">
+${italic ? '<link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>\n' : ''}<link rel="stylesheet" href="/assets/css/styles.css?v=${v}">
 ${bare ? '' : `<script type="module" src="/assets/js/app.js?v=${v}"></script>`}
 ${!bare && featureOn(ctx, 'chatbot') ? `<script type="module" src="/assets/js/chat.js?v=${v}"></script>` : ''}
 ${scripts.map((s) => `<script type="module" src="/assets/js/${s}?v=${v}"></script>`).join('\n')}
@@ -90,7 +90,7 @@ function megaMenu(ctx) {
       ${ctx.catalog.categories
         .map(
           (c) => `<a href="/product-category/${c.slug}/" class="group block">
-        <span class="block overflow-hidden rounded-t-[50%_40%] rounded-b-2xl bg-sand">${productImg(c.image, { alt: '', sizes: '200px', cls: 'zoom-img aspect-[4/5] w-full object-cover object-top' })}</span>
+        <span class="block overflow-hidden rounded-frame bg-sand">${productImg(c.image, { alt: '', sizes: '200px', cls: 'zoom-img aspect-[4/5] w-full object-cover object-top' })}</span>
         <span class="mt-3 block text-center text-sm text-ink transition group-hover:text-brand">${esc(c.name)}</span>
       </a>`
         )
@@ -195,7 +195,7 @@ function instagram(ctx) {
   const ig = ctx.pages.instagram;
   const href = ctx.settings.social.instagram || null;
   const tile = (img, hidden) =>
-    `<li class="w-[40vw] shrink-0 even:mt-10 sm:w-[220px]"${hidden ? ' aria-hidden="true"' : ''}><span class="group block overflow-hidden rounded-t-[50%_40%] rounded-b-[1.5rem] bg-sand">${productImg(img, { alt: hidden ? '' : `${ctx.settings.siteName} on Instagram`, sizes: '240px', cls: 'zoom-img aspect-[3/4.2] w-full object-cover object-top' })}</span></li>`;
+    `<li class="w-[40vw] shrink-0 sm:w-[220px]"${hidden ? ' aria-hidden="true"' : ''}><span class="group block overflow-hidden rounded-frame bg-sand">${productImg(img, { alt: hidden ? '' : `${ctx.settings.siteName} on Instagram`, sizes: '240px', cls: 'zoom-img aspect-[3/4.2] w-full object-cover object-top' })}</span></li>`;
   const list = (hidden) => `<ul class="flex shrink-0 items-start gap-5 pr-5">${ig.images.map((i) => tile(i, hidden)).join('')}</ul>`;
   return `<section class="pt-24 md:pt-32" aria-label="Instagram">
   <div class="mb-10 text-center" data-reveal>
@@ -318,12 +318,15 @@ function chatWidget(ctx) {
  * @param meta { title, description, image, jsonLd, noindex }
  * @param body main content HTML
  */
+// Pages that show italic headings also preload that font, so it doesn't arrive late and re-flow the page.
+const usesItalic = (body) => /class="[^"]*\bitalic\b/.test(body);
+
 export function layout(ctx, meta, body) {
   // "bare" pages (the admin panel) get only <head> + their own content: no shop header/footer/drawers.
   if (meta.bare) {
     return `<!doctype html>
 <html lang="en">
-${head(ctx, { ...meta, canonical: ctx.path })}
+${head(ctx, { ...meta, canonical: ctx.path, italic: usesItalic(body) })}
 <body class="${meta.bodyClass || 'bg-soft'}">
 ${body}
 <div class="toast pointer-events-none fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 translate-y-4 rounded-full bg-ink px-5 py-3 text-sm text-ivory opacity-0 shadow-lg" role="status" aria-live="polite" data-toast></div>
@@ -332,7 +335,7 @@ ${body}
   }
   return `<!doctype html>
 <html lang="en">
-${head(ctx, { ...meta, canonical: ctx.path })}
+${head(ctx, { ...meta, canonical: ctx.path, italic: usesItalic(body) })}
 <body>
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
 ${announcementBar(ctx)}

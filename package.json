@@ -12,12 +12,20 @@
     "watch:css": "tailwindcss -i src/styles/input.css -o website/assets/css/styles.css --watch",
     "start": "http-server website -p 8080 -c-1",
     "rules": "node src/rules.mjs",
-    "deploy:rules": "node src/rules.mjs && firebase deploy --only firestore:rules"
+    "deploy:rules": "node src/rules.mjs && firebase deploy --only firestore:rules",
+    "tryon": "node src/tryon.mjs",
+    "videos": "node src/videos.mjs",
+    "fonts": "node src/fonts.mjs"
   },
   "devDependencies": {
+    "@gradio/client": "^2.9.0",
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "ffmpeg-static": "^5.3.0",
     "firebase": "13.1.0",
     "http-server": "14.1.1",
+    "puppeteer-core": "^24.43.1",
     "sharp": "0.35.5",
+    "subset-font": "^2.10.0",
     "tailwindcss": "3.4.17"
   },
   "overrides": {

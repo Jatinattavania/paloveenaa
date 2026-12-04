@@ -48,7 +48,7 @@ export function otpBlock(prefix, { sendLabel = 'Send code', verifyLabel = 'Verif
 // Pages of their own: no shop header, footer, chat or banners – just the brand and the form.
 // Wide screens: a dark brand panel with an arched photo on the left (it stays put while the form
 // scrolls), the form on the right. Phones: back arrow + centred logo on top, then the form.
-const ARCH = 'rounded-t-[50%_40%] rounded-b-[1.75rem]';
+const FRAME = 'rounded-frame'; // same photo frame as the rest of the site
 
 function authFrame(ctx, { root, image, note, width = 'max-w-[25rem]', content }) {
   const name = esc(ctx.settings.siteName);
@@ -61,8 +61,8 @@ function authFrame(ctx, { root, image, note, width = 'max-w-[25rem]', content })
     <span class="pointer-events-none absolute -bottom-40 -right-24 h-[30rem] w-[30rem] rounded-full bg-ivory/[0.025]" aria-hidden="true"></span>
     <a href="/" class="relative self-start" aria-label="${name} – home">${wordmark(ctx)}</a>
     <div class="relative mx-auto my-10 w-[min(21rem,38svh)]" data-rise style="--d:1">
-      <span class="absolute -inset-3.5 rounded-t-[50%_40%] rounded-b-[2.25rem] border border-gold/45" aria-hidden="true"></span>
-      <div class="relative aspect-[3/4] overflow-hidden ${ARCH} bg-sand">${productImg(image, { alt: '', sizes: '340px', eager: true, cls: 'h-full w-full object-cover object-top' })}</div>
+      <span class="absolute -inset-3.5 rounded-[5px] border border-gold/45" aria-hidden="true"></span>
+      <div class="relative aspect-[3/4] overflow-hidden ${FRAME} bg-sand">${productImg(image, { alt: '', sizes: '340px', eager: true, cls: 'h-full w-full object-cover object-top' })}</div>
     </div>
     <div class="relative" data-rise style="--d:2">
       <p class="font-serif text-[2.1rem] leading-[1.1] xl:text-[2.4rem]">${tagline}</p>
@@ -218,9 +218,8 @@ export function register(ctx) {
     <span class="pointer-events-none absolute -right-28 -top-28 h-[26rem] w-[26rem] rounded-full border border-sand" aria-hidden="true"></span>
     <span class="pointer-events-none absolute -bottom-36 -left-20 h-[24rem] w-[24rem] rounded-full bg-sand/40" aria-hidden="true"></span>
     <div class="relative mx-auto w-full max-w-[25rem]">
-      <div class="relative ml-auto mr-6 w-[min(16rem,30svh)]" data-rise style="--d:1">
-        <div class="aspect-[3/4] overflow-hidden ${ARCH} bg-sand shadow-lift">${productImg('IMG_2690', { alt: '', sizes: '280px', eager: true, cls: 'h-full w-full object-cover object-top' })}</div>
-        <div class="absolute -bottom-6 -left-24 aspect-square w-[46%] overflow-hidden rounded-full bg-sand ring-[10px] ring-soft">${productImg('IMG_2652', { alt: '', sizes: '140px', eager: true, cls: 'h-full w-full object-cover object-top' })}</div>
+      <div class="relative w-[min(17rem,32svh)]" data-rise style="--d:1">
+        <div class="aspect-[3/4] overflow-hidden ${FRAME} bg-sand shadow-lift">${productImg('IMG_2690', { alt: '', sizes: '280px', eager: true, cls: 'h-full w-full object-cover object-top' })}</div>
       </div>
       <p class="mt-12 font-serif text-[1.85rem] leading-[1.15] text-ink xl:text-[2.1rem]" data-rise style="--d:2">Why create an <em class="text-brand">account?</em></p>
       <ol class="mt-6 space-y-5" data-rise style="--d:3">
@@ -313,8 +312,8 @@ export function account(ctx) {
     <aside class="lg:sticky lg:top-[112px]">
       <div class="rounded-[1.75rem] bg-white p-5 shadow-card sm:p-6 lg:p-7">
         <div class="flex items-center gap-4 lg:flex-col lg:gap-5 lg:text-center">
-          <span class="relative flex aspect-[3/4] w-16 shrink-0 items-center justify-center rounded-t-[50%_40%] rounded-b-xl bg-brand-dark font-serif text-xl text-gold-light lg:w-28 lg:rounded-b-2xl lg:text-[2.1rem]" aria-hidden="true">
-            <span class="absolute inset-1.5 rounded-t-[50%_40%] rounded-b-lg border border-gold/40 lg:inset-2 lg:rounded-b-xl"></span>
+          <span class="relative flex aspect-[3/4] w-16 shrink-0 items-center justify-center rounded-frame bg-brand-dark font-serif text-xl text-gold-light lg:w-28 lg:text-[2.1rem]" aria-hidden="true">
+            <span class="absolute inset-1.5 rounded-[2px] border border-gold/40 lg:inset-2"></span>
             <span class="relative" data-account-initials></span>
           </span>
           <div class="min-w-0">

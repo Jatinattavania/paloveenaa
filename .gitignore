@@ -27,3 +27,9 @@ website/*
 !website/assets/
 website/assets/*
 !website/assets/images/
+
+# Big model files used only by `npm run tryon` (downloaded on demand)
+.cache/
+
+# Original review videos (large phone files) – `npm run videos` makes the small web copies in src/videos
+/Videos/

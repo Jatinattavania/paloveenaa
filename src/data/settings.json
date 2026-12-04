@@ -20,6 +20,12 @@
     "x": ""
   },
 
+  "tryon": {
+    "_help": "AI 'Try on' (upload a photo, see yourself in the outfit). Uses a free public AI demo on Hugging Face – fine for testing, but it is slow, sometimes busy, and gives each visitor about one picture a day. The customer's photo is sent to that service. space = the demo's address, endpoint = its function name.",
+    "_off": "Switched off for now. To bring Try on back, set space to https://franciszzj-leffa.hf.space (or a paid provider later).",
+    "space": "",
+    "endpoint": "/leffa_predict_vt"
+  },
   "features": {
     "_help": "Turn parts of the site on/off without deleting their code. journal = the /blog/ pages and every Journal link. chatbot = the help assistant bubble (its questions & answers live in src/data/chatbot.json).",
     "journal": false,

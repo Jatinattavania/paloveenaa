@@ -21,6 +21,15 @@ const chatbot = read('chatbot.json');
 if (!waNumber(settings)) console.warn('Note: settings.json → "whatsapp" is empty, so "Customise order" and "Book an appointment" link to the Contact page.');
 const features = { journal: false, chatbot: true, ...settings.features }; // on/off switches (settings.json → features)
 registerCategories(catalog.categories); // product cards show the category name
+// "Try on" cut-outs made by `npm run tryon` (src/data/tryon.json + src/images/tryon). Products without one get no Try on button.
+{
+  let tryon = {};
+  try { tryon = read('tryon.json'); } catch { /* not prepared yet */ }
+  for (const p of catalog.products) {
+    const t = tryon[p.id];
+    if (settings.tryon?.space && t && statSync(path.join(SRC, 'images', 'tryon', `${t.image}.webp`), { throwIfNoEntry: false })) p.tryon = t;
+  }
+}
 const v = Date.now().toString(36); // cache-busting version for CSS/JS
 
 // When the site is served from a sub-folder (GitHub Pages: /paloveenaa) set BASE_PATH=/paloveenaa.
@@ -30,7 +39,7 @@ const withBase = (html) =>
   !BASE
     ? html
     : html
-        .replace(/(\s(?:href|src|action)=")\/(?!\/)/g, `$1${BASE}/`)
+        .replace(/(\s(?:href|src|action|poster)=")\/(?!\/)/g, `$1${BASE}/`)
         .replace(/(\ssrcset=")([^"]+)"/g, (_, attr, list) => attr + list.replace(/(^|,\s*)\/(?!\/)/g, `$1${BASE}/`) + '"');
 
 // Content-Security-Policy: only this site plus the exact Google/Firebase services the login needs may run code
@@ -47,7 +56,8 @@ const cspDirectives = {
   'img-src': ["'self'", 'data:', 'https://www.gstatic.com/recaptcha/'],
   'font-src': ["'self'"],
   'connect-src': ["'self'", 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://firestore.googleapis.com',
-    'https://www.google.com/recaptcha/', 'https://api.web3forms.com', originOf(settings.forms.endpoint), ...emulatorOrigins].filter(Boolean),
+    'https://www.google.com/recaptcha/', 'https://api.web3forms.com', originOf(settings.forms.endpoint), ...emulatorOrigins,
+    ...(settings.tryon?.space ? [originOf(settings.tryon.space), 'https://huggingface.co'] : [])].filter(Boolean), // AI try on (free Hugging Face demo)
   'frame-src': ['https://www.google.com/recaptcha/', 'https://recaptcha.google.com/recaptcha/', fb.authDomain ? `https://${fb.authDomain}` : ''].filter(Boolean),
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
@@ -108,6 +118,8 @@ page('/404', P.notFound, { sitemap: false });
 // Static assets: hand-written JS + font.
 cpSync(path.join(SRC, 'js'), path.join(OUT, 'assets', 'js'), { recursive: true });
 cpSync(path.join(SRC, 'fonts'), path.join(OUT, 'assets', 'fonts'), { recursive: true });
+// Customer review videos (small web copies made by `npm run videos`).
+cpSync(path.join(SRC, 'videos'), path.join(OUT, 'assets', 'videos'), { recursive: true });
 // Version the module imports too, so browsers never mix old and new cached JS files.
 for (const f of readdirSync(path.join(OUT, 'assets', 'js'))) {
   const file = path.join(OUT, 'assets', 'js', f);
@@ -125,6 +137,12 @@ for (const f of ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js',
   writeFileSync(path.join(vendorDir, f), code);
 }
 
+// Gradio client for the AI "Try on" (talks to the Hugging Face demo in settings.json → tryon). Self-hosted, no CDN.
+const gradioDir = path.join(OUT, 'assets', 'vendor', 'gradio');
+mkdirSync(gradioDir, { recursive: true });
+cpSync(path.join(SRC, '..', 'node_modules', '@gradio', 'client', 'dist', 'browser.js'), path.join(gradioDir, 'client.js'));
+rmSync(path.join(OUT, 'assets', 'vendor', 'mediapipe'), { recursive: true, force: true }); // old live-camera try on
+
 // Settings the browser needs (cart, coupons, forms).
 const clientConfig = {
   base: BASE,
@@ -134,6 +152,7 @@ const clientConfig = {
   currency: catalog.currency,
   shop: settings.shop,
   forms: { endpoint: settings.forms.endpoint, web3formsKey: settings.forms.web3formsKey },
+  tryon: settings.tryon?.space ? { space: settings.tryon.space, endpoint: settings.tryon.endpoint } : null,
   firebase: {
     apiKey: fb.apiKey, authDomain: fb.authDomain, projectId: fb.projectId, appId: fb.appId,
     requirePhoneVerification: fb.requirePhoneVerification === true,

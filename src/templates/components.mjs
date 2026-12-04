@@ -28,23 +28,24 @@ export function productCard(p, { sizes = '(min-width: 1024px) 280px, 50vw', cls 
   const onSale = p.salePrice != null && p.salePrice < p.regularPrice;
   const pct = onSale ? Math.round((1 - p.salePrice / p.regularPrice) * 100) : 0;
   return `<article class="group relative ${cls}" data-product-id="${p.id}">
-  <div class="relative overflow-hidden rounded-[1.75rem] bg-sand">
+  <div class="relative overflow-hidden rounded-frame bg-sand">
     <a href="${productUrl(p)}" class="block" tabindex="-1" aria-hidden="true">
       ${productImg(p.image, { alt: p.name, sizes, cls: 'zoom-img aspect-[3/4] w-full object-cover' })}
       ${hover ? productImg(hover, { alt: '', sizes, cls: 'absolute inset-0 aspect-[3/4] w-full object-cover opacity-0 transition-opacity duration-700 ease-silk group-hover:opacity-100' }) : ''}
     </a>
-    ${onSale ? `<span class="absolute left-4 top-4 rounded-full bg-ivory/90 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-brand backdrop-blur">−${pct}%</span>` : ''}
+    ${onSale ? `<span class="absolute left-4 top-4 rounded-full bg-ivory/90 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-brand">−${pct}%</span>` : ''}
     ${!p.inStock ? '<span class="absolute left-4 top-12 rounded-full bg-ink px-3 py-1 text-[11px] font-medium text-ivory">Sold out</span>' : ''}
-    <button type="button" class="group/wl absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-ivory/90 text-ink backdrop-blur transition duration-300 hover:scale-105 hover:text-brand aria-pressed:text-brand" data-wishlist="${p.id}" aria-pressed="false" aria-label="Add ${esc(p.name)} to wishlist">${icon('heart', 'h-[18px] w-[18px] group-aria-pressed/wl:fill-current')}</button>
+    <button type="button" class="group/wl absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-ivory/90 text-ink transition duration-300 hover:scale-105 hover:text-brand aria-pressed:text-brand" data-wishlist="${p.id}" aria-pressed="false" aria-label="Add ${esc(p.name)} to wishlist">${icon('heart', 'h-[18px] w-[18px] group-aria-pressed/wl:fill-current')}</button>
     <div class="absolute inset-x-3 bottom-3 flex gap-2 max-sm:justify-end transition duration-500 ease-silk lg:translate-y-4 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:focus-within:translate-y-0 lg:focus-within:opacity-100">
-      <button type="button" class="flex flex-1 items-center justify-center gap-2 rounded-full bg-ivory/95 py-3 text-[13px] font-medium text-ink shadow-soft backdrop-blur transition hover:bg-brand hover:text-ivory disabled:opacity-60 max-sm:h-10 max-sm:w-10 max-sm:flex-none max-sm:py-0" data-add-to-cart="${p.id}" ${p.inStock ? '' : 'disabled'}>${icon('bag', 'h-4 w-4')}<span class="max-sm:sr-only">${p.inStock ? 'Add to bag' : 'Sold out'}</span></button>
-      <button type="button" class="inline-flex w-11 shrink-0 max-sm:h-10 max-sm:w-10 items-center justify-center rounded-full bg-ivory/95 text-ink shadow-soft backdrop-blur transition hover:bg-brand hover:text-ivory" data-quick-view="${p.id}" aria-label="Quick view ${esc(p.name)}">${icon('eye', 'h-[18px] w-[18px]')}</button>
+      <button type="button" class="flex flex-1 items-center justify-center gap-2 rounded-full bg-ivory/95 py-3 text-[13px] font-medium text-ink shadow-soft transition hover:bg-brand hover:text-ivory disabled:opacity-60 max-sm:h-10 max-sm:w-10 max-sm:flex-none max-sm:py-0" data-add-to-cart="${p.id}" ${p.inStock ? '' : 'disabled'}>${icon('bag', 'h-4 w-4')}<span class="max-sm:sr-only">${p.inStock ? 'Add to bag' : 'Sold out'}</span></button>
+      <button type="button" class="inline-flex w-11 shrink-0 max-sm:h-10 max-sm:w-10 items-center justify-center rounded-full bg-ivory/95 text-ink shadow-soft transition hover:bg-brand hover:text-ivory" data-quick-view="${p.id}" aria-label="Quick view ${esc(p.name)}">${icon('eye', 'h-[18px] w-[18px]')}</button>
     </div>
   </div>
   <div class="mt-4 px-1">
     ${categoryName(p) ? `<p class="truncate text-[11px] uppercase tracking-[0.22em] text-taupe">${esc(categoryName(p))}</p>` : ''}
     <h3 class="mt-1 font-serif text-[1.35rem] leading-snug"><a href="${productUrl(p)}" class="transition hover:text-brand">${esc(p.name)}</a></h3>
     <div class="mt-1.5">${price(p)}</div>
+    ${p.tryon ? `<a href="${productUrl(p)}#try-on" class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-[12px] font-medium text-ink transition hover:border-brand hover:bg-brand hover:text-ivory" aria-label="Try on ${esc(p.name)} using your photo">${icon('camera', 'h-4 w-4')} Try on</a>` : ''}
   </div>
 </article>`;
 }
@@ -160,7 +161,7 @@ export function pageTitle(title, crumbs, { banner = true, text = '' } = {}) {
 export function blogCard(post, { eager = false } = {}) {
   const url = `/blog/${post.slug}/`;
   return `<article class="card group flex flex-col p-4 transition duration-500 ease-silk hover:-translate-y-1 hover:shadow-lift sm:p-5" data-reveal>
-  <a href="${url}" class="block overflow-hidden rounded-3xl bg-sand" tabindex="-1" aria-hidden="true">
+  <a href="${url}" class="block overflow-hidden rounded-frame bg-sand" tabindex="-1" aria-hidden="true">
     ${anyImg(post.image, { alt: '', sizes: '(min-width: 1024px) 380px, 100vw', eager, cls: 'zoom-img aspect-[16/10] w-full object-cover' })}
   </a>
   <div class="flex flex-1 flex-col px-2 pb-2 pt-6">

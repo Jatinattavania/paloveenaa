@@ -101,7 +101,11 @@ const MESSAGES = {
   'paloveena/phone-claim-denied': 'We couldn’t save this mobile number. It may already be linked to an account, or Firebase account storage may not be available. If you haven’t used it before, please contact support.',
   'paloveena/no-account': 'No account is registered with this mobile number. Please create an account first.',
 };
-const message = (err) => MESSAGES[err?.code] || 'Something went wrong. Please try again.';
+const message = (err) =>
+  MESSAGES[err?.code]
+  // The Firebase API key is restricted to certain websites and this address isn't on its list.
+  || (/^auth\/requests-from-referer/.test(err?.code || '') && MESSAGES['auth/unauthorized-domain'])
+  || 'Something went wrong. Please try again.';
 
 function setStatus(el, text, ok = false) {
   if (!el) return;

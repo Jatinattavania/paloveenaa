@@ -2,6 +2,7 @@
 import { esc, icon, money, productImg, IMG, formatDate, anyImg, strip, imgUrl, honeypot, waAttrs } from './helpers.mjs';
 import { productCard, pageTitle, breadcrumbs, price, productUrl, blogCard, priceOf, sizePicker, categoryName } from './components.mjs';
 import { featureOn } from './layout.mjs';
+import { styleIcon } from './style-icons.mjs';
 
 const HOME = { label: 'Home', href: '/' };
 
@@ -11,7 +12,7 @@ const HOME = { label: 'Home', href: '/' };
 
 // Elliptical top corners (50% of the width, 40% of the height) make a true arch without the browser
 // shrinking the rounded bottom corners, which happens when radii add up to more than the box.
-const ARCH = 'rounded-t-[50%_40%] rounded-b-[1.75rem]';
+const FRAME = 'rounded-frame'; // every photo frame: crisp, near-square corners (tailwind.config.js → borderRadius.frame)
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v'];
 
 // Product photo that drifts gently with scroll inside its frame. overflow-clip (not hidden) keeps the
@@ -41,7 +42,7 @@ const pieces = (n) => `${n} piece${n === 1 ? '' : 's'}`;
 function catalogGrid(items, { label = '', tiles = [] } = {}) {
   const tileAt = (i) => tiles.filter((t) => t.slot === i && items.length > t.slot).map((t) => t.html).join('');
   return `<section class="container-site pb-6">
-  <div class="sticky top-[72px] z-20 -mx-5 mb-10 border-y border-line bg-ivory/90 px-5 py-3 backdrop-blur-md sm:-mx-8 sm:px-8 lg:top-[88px] xl:mx-0 xl:px-0">
+  <div class="sticky top-[72px] z-20 -mx-5 mb-10 border-y border-line bg-ivory/[0.97] px-5 py-3 sm:-mx-8 sm:px-8 lg:top-[88px] xl:mx-0 xl:px-0">
     <div class="flex items-center justify-between gap-4">
       <p class="truncate text-sm text-muted"><span class="font-medium text-ink">${items.length}</span> ${items.length === 1 ? 'piece' : 'pieces'}${label ? ` <span class="hidden sm:inline">in ${esc(label)}</span>` : ''}</p>
       <div class="flex items-center gap-3">
@@ -110,7 +111,7 @@ function collectionsBand(ctx) {
     </div>
     <div class="grid grid-cols-3 gap-3 sm:gap-5">
       ${col.items.map((c) => `<a href="${collectionUrl(c)}" class="group block">
-        <span class="block overflow-hidden ${ARCH} bg-sand">${productImg(c.image, { alt: '', sizes: '(min-width: 1024px) 200px, 30vw', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+        <span class="block overflow-hidden ${FRAME} bg-sand">${productImg(c.image, { alt: '', sizes: '(min-width: 1024px) 200px, 30vw', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
         <span class="mt-3 block font-serif text-[15px] leading-snug text-ink transition group-hover:text-brand sm:text-[1.2rem]">${esc(c.title)}</span>
         <span class="block text-[11px] uppercase tracking-[0.2em] text-taupe">${pieces(collectionProducts(ctx, c).length)}</span>
       </a>`).join('')}
@@ -130,25 +131,21 @@ function sectionHead({ eyebrow, title, text = '', center = false, as = 'h2', em 
   </div>`;
 }
 
-/** Slowly turning circular seal with the needle monogram (hero). */
-const seal = (text, cls = '') => `<div class="pointer-events-none absolute z-10 ${cls}" aria-hidden="true">
-  <svg viewBox="0 0 120 120" class="seal-spin h-full w-full drop-shadow-[0_10px_24px_rgba(74,44,36,0.18)]">
-    <defs><path id="seal-ring" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
-    <circle cx="60" cy="60" r="59" fill="#FAF7F2"/>
-    <circle cx="60" cy="60" r="33" fill="none" stroke="#E5DAD0"/>
-    <text font-family="Inter, sans-serif" font-size="8.4" fill="#4A2C24"><textPath href="#seal-ring" textLength="280" lengthAdjust="spacing">${esc(text.toUpperCase())}</textPath></text>
-  </svg>
-  <img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="absolute inset-0 m-auto h-[34%] w-[34%]">
-</div>`;
-
 /** Our story as three chapters on a thin timeline, beside an arched portrait. */
 function storySection(ctx, { heading = 'h2', withLink = true } = {}) {
   const st = ctx.pages.story;
   return `<section class="container-site grid gap-16 py-20 md:py-28 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24">
   <div class="relative mx-auto w-full max-w-md lg:sticky lg:top-32 lg:h-max" data-reveal>
-    ${driftPhoto(st.image, { alt: 'Paloveenaa – handcrafted anarkali', sizes: '(min-width: 1024px) 440px, 90vw', frame: `aspect-[4/5.2] ${ARCH} bg-sand` })}
-    <div class="group absolute -bottom-8 -right-2 aspect-square w-[40%] overflow-hidden rounded-full border-[6px] border-ivory bg-sand shadow-card sm:-right-8">${detailImg(st.inset, { sizes: '180px' })}</div>
-    <p class="mt-14 max-w-[55%] text-[11px] uppercase leading-relaxed tracking-[0.28em] text-taupe">${esc(st.inset.label)}</p>
+    <div class="grid grid-cols-[1.55fr_1fr] items-end gap-3">
+      <figure>
+        ${driftPhoto(st.image, { alt: 'Paloveenaa – handcrafted anarkali', sizes: '(min-width: 1024px) 280px, 56vw', frame: `aspect-[3/4.4] ${FRAME} bg-sand`, pos: 'object-top' })}
+        <figcaption class="mt-3 flex items-baseline gap-2 text-[11px] uppercase tracking-[0.22em] text-taupe"><span class="font-serif text-sm normal-case italic tracking-normal">i.</span>The piece</figcaption>
+      </figure>
+      <figure>
+        <div class="group relative aspect-[3/4.4] overflow-hidden ${FRAME} bg-sand">${detailImg(st.inset, { sizes: '180px' })}</div>
+        <figcaption class="mt-3 flex items-baseline gap-2 text-[11px] uppercase tracking-[0.22em] text-taupe"><span class="font-serif text-sm normal-case italic tracking-normal">ii.</span>The detail</figcaption>
+      </figure>
+    </div>
   </div>
   <div>
     <div data-reveal>
@@ -208,8 +205,8 @@ function craftSection(ctx) {
       <p class="lead max-w-xl">${esc(c.text)}</p>
     </div>
     <div class="no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 lg:gap-10" data-reveal>
-      ${c.images.map((t, i) => `<figure class="w-[64%] shrink-0 snap-start sm:w-auto ${i === 1 ? 'sm:mt-16' : ''}">
-        <div class="group relative aspect-[3/4] overflow-hidden ${ARCH} bg-sand">${detailImg(t, { sizes: '(min-width: 640px) 360px, 64vw' })}</div>
+      ${c.images.map((t, i) => `<figure class="w-[64%] shrink-0 snap-start sm:w-auto">
+        <div class="group relative aspect-[3/4] overflow-hidden ${FRAME} bg-sand">${detailImg(t, { sizes: '(min-width: 640px) 360px, 64vw' })}</div>
         <figcaption class="mt-5 flex items-baseline gap-3 border-t border-line pt-4"><span class="font-serif text-sm italic text-taupe">0${i + 1}</span><span class="font-serif text-xl text-ink">${esc(t.label)}</span></figcaption>
       </figure>`).join('')}
     </div>
@@ -227,46 +224,91 @@ function craftSection(ctx) {
 </section>`;
 }
 
+/** Client stories: real customers' review videos (pages.json → home.reviews, files from `npm run videos`).
+ *  Only the cover picture loads with the page; a video downloads when someone presses play (app.js). */
+function reviewsSection(ctx) {
+  const r = ctx.pages.home.reviews;
+  if (!r?.items?.length) return '';
+  const card = (it, i) => {
+    const who = it.name || 'our client';
+    return `<li class="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-auto" data-reveal style="--d:${i}">
+      <figure>
+        <div class="group relative aspect-[9/16] overflow-hidden ${FRAME} bg-brand-dark" data-review>
+          <video class="absolute inset-0 h-full w-full object-cover" src="/assets/videos/${it.id}.mp4" preload="none" playsinline width="720" height="1280" data-review-video></video>
+          <button type="button" class="absolute inset-0 flex flex-col justify-between p-4 text-left text-ivory sm:p-5" data-review-play aria-label="Play the video review from ${esc(who)}">
+            <img class="pointer-events-none absolute inset-0 h-full w-full object-cover" src="/assets/videos/${it.id}.webp" alt="" width="720" height="1280" loading="lazy" decoding="async">
+            <span class="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#1B1310]/75 to-transparent"></span>
+            <span class="relative ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#1B1310]/50 px-3 py-1 text-[11px]" aria-hidden="true">${icon('play', 'h-3 w-3')} Watch</span>
+            <span class="relative mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-ivory/90 text-brand shadow-lift transition duration-500 ease-silk group-hover:scale-110" aria-hidden="true">${icon('play', 'ml-1 h-6 w-6')}</span>
+            <span class="relative">
+              ${it.name ? `<span class="block font-serif text-xl leading-tight sm:text-[1.4rem]">${esc(it.name)}</span>` : ''}
+              ${it.piece ? `<span class="mt-1 block text-[10.5px] uppercase tracking-[0.22em] text-ivory/75">${esc(it.piece)}</span>` : ''}
+            </span>
+          </button>
+        </div>
+        ${it.quote ? `<figcaption class="mt-4 font-serif text-[1.15rem] italic leading-snug text-ink">“${esc(it.quote)}”</figcaption>` : ''}
+      </figure>
+    </li>`;
+  };
+  return `<section class="container-site py-20 md:py-28" aria-labelledby="reviews-title">
+  <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+    <div class="max-w-2xl">
+      <p class="eyebrow">${esc(r.eyebrow)}</p>
+      <h2 id="reviews-title" class="section-title mt-4 text-balance">${accent(r.title, 'wear')}</h2>
+      ${r.text ? `<p class="lead mt-4">${esc(r.text)}</p>` : ''}
+    </div>
+    <p class="flex items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-taupe">${icon('play', 'h-3.5 w-3.5')} Tap a video to play</p>
+  </div>
+  <ul class="snap-row -mx-5 mt-10 gap-4 px-5 sm:mx-0 sm:gap-5 sm:px-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+    ${r.items.map(card).join('')}
+  </ul>
+</section>`;
+}
+
 /* ------------------------------------------------------------------ HOME */
 export function home(ctx) {
   const { pages, catalog, blog, settings } = ctx;
   const h = pages.home;
   const hero = h.hero;
 
-  // Hero. Laptops/desktops: one screen tall (window minus the 125px announcement bar + header) with the
-  // headline centred between two arches. Phones/tablets: headline first, then a triptych of arches.
-  const [left, centre, right] = hero.images;
-  const archFig = (name, { cls = '', d = 0, eager = false, sizes, ratio }) => `<figure class="relative ${cls}" data-rise style="--d:${d}">
-      ${driftPhoto(name, { alt: '', eager, sizes, frame: `${ratio} ${ARCH} bg-sand`, pos: 'object-top' })}
-    </figure>`;
-  const heroSection = `<section class="pb-16 pt-12 md:pb-24 md:pt-20 lg:flex lg:h-[calc(100svh-125px)] lg:min-h-[560px] lg:max-h-[880px] lg:items-center lg:py-6">
-  <div class="container-site lg:grid lg:w-full lg:grid-cols-[1fr_2.15fr_1fr] lg:items-center lg:gap-10 xl:gap-14">
-    <figure class="relative hidden lg:mt-28 lg:block" data-rise style="--d:4">
-      ${driftPhoto(left, { alt: '', eager: true, sizes: '300px', frame: `aspect-[3/4.7] max-h-[60svh] ${ARCH} bg-sand`, pos: 'object-top' })}
-      <span class="group absolute -bottom-7 -right-7 aspect-square w-[44%] overflow-hidden rounded-full border-[5px] border-ivory bg-sand shadow-card">${productImg(right, { alt: '', sizes: '140px', cls: 'h-full w-full object-cover object-[50%_20%]' })}</span>
-    </figure>
-    <div class="text-center">
-      <p class="eyebrow" data-rise>${esc(hero.eyebrow)}</p>
-      <h1 class="display mx-auto mt-6 max-w-5xl text-balance lg:mt-5 lg:text-[clamp(2.75rem,7svh,4.6rem)]" data-rise style="--d:1">${accent(hero.title, 'reimagined')}</h1>
-      <p class="lead mx-auto mt-7 max-w-2xl lg:mt-6 lg:text-[15.5px] lg:leading-[1.8]" data-rise style="--d:2">${esc(hero.text)}</p>
-      <div class="mt-10 flex flex-wrap justify-center gap-3 lg:mt-8" data-rise style="--d:3">
+  // Hero: the story on the left, a shoppable lookbook of three photos on the right (below the text on phones).
+  // Laptops/desktops: one screen tall (window minus the 125px announcement bar + header).
+  // Each photo links to the piece it shows, with its category and name in a small caption.
+  const [sideTop, main, sideBottom] = hero.images;
+  const pieceFor = (img) => catalog.products.find((p) => [p.image, ...p.gallery].includes(img));
+  const look = (img, { cls = '', sizes, eager = false, d = 0, big = false }) => {
+    const p = pieceFor(img);
+    const cat = p && catalog.categories.find((c) => c.slug === p.categories[0]);
+    return `<a href="${p ? productUrl(p) : '/shop/'}" class="group relative block overflow-hidden ${FRAME} bg-sand ${cls}" data-rise style="--d:${d}"${p ? ` aria-label="${esc(p.name)}${cat ? ` – ${esc(cat.name)}` : ''}"` : ''}>
+      ${productImg(img, { alt: '', sizes, eager, cls: 'zoom-img absolute inset-0 h-full w-full object-cover object-top' })}
+      <span class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1B1310]/60 to-transparent"></span>
+      ${p ? `<span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 text-ivory ${big ? 'sm:p-5' : 'sm:p-4'}">
+        <span class="min-w-0">
+          ${cat ? `<span class="block truncate text-[9.5px] uppercase tracking-[0.24em] text-ivory/75 sm:text-[10.5px]">${esc(cat.name)}</span>` : ''}
+          <span class="mt-0.5 block truncate font-serif ${big ? 'text-[1.15rem] sm:text-2xl' : 'text-[1rem] sm:text-xl'}">${esc(p.name)}</span>
+        </span>
+        <span class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ivory/15 backdrop-blur transition duration-300 group-hover:bg-ivory group-hover:text-brand sm:inline-flex">${icon('arrowRight', 'h-4 w-4')}</span>
+      </span>` : ''}
+    </a>`;
+  };
+  const heroSection = `<section class="pb-16 pt-10 md:pb-24 md:pt-16 lg:flex lg:min-h-[calc(100svh-125px)] lg:items-center lg:py-10">
+  <div class="container-site grid gap-12 lg:w-full lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 xl:gap-24">
+    <div>
+      <p class="eyebrow flex items-center gap-4 max-sm:tracking-[0.2em]" data-rise><span class="hidden h-px w-10 shrink-0 bg-gold sm:block" aria-hidden="true"></span>${esc(hero.eyebrow)}</p>
+      <h1 class="display mt-6 max-w-xl text-balance lg:text-[clamp(2.9rem,7.4svh,4.9rem)]" data-rise style="--d:1">${accent(hero.title, 'reimagined')}</h1>
+      <p class="lead mt-6 max-w-lg lg:text-[15.5px] lg:leading-[1.8]" data-rise style="--d:2">${esc(hero.text)}</p>
+      <div class="mt-9 flex flex-wrap gap-3" data-rise style="--d:3">
         <a href="${hero.primary.link}" class="btn-brand btn-arrow">${esc(hero.primary.text)} ${icon('arrowRight', 'h-4 w-4')}</a>
         <a href="${hero.secondary.link}" class="btn-outline">${esc(hero.secondary.text)}</a>
       </div>
+      ${hero.notes?.length ? `<ul class="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-6 text-[11px] uppercase tracking-[0.15em] text-taupe" data-rise style="--d:4">
+        ${hero.notes.map((n) => `<li class="flex items-center gap-2.5"><span class="text-[8px] text-gold" aria-hidden="true">✦</span>${esc(n)}</li>`).join('')}
+      </ul>` : ''}
     </div>
-    <figure class="relative hidden lg:mb-24 lg:block" data-rise style="--d:3">
-      ${driftPhoto(centre, { alt: 'Paloveenaa – embroidered lavender ensemble', eager: true, sizes: '300px', frame: `aspect-[3/4.7] max-h-[60svh] ${ARCH} bg-sand`, pos: 'object-top' })}
-      ${seal(hero.seal, '-bottom-9 -left-10 h-28 w-28 xl:-left-14 xl:h-32 xl:w-32')}
-    </figure>
-  </div>
-  <div class="container-site mt-14 md:mt-20 lg:hidden">
-    <div class="mx-auto grid max-w-5xl grid-cols-[1fr_1.32fr_1fr] items-end gap-3 sm:gap-6 lg:gap-9">
-      ${archFig(left, { cls: 'mb-10 sm:mb-20', d: 4, sizes: '(min-width: 1024px) 300px, 28vw', ratio: 'aspect-[3/4.3]' })}
-      <figure class="relative" data-rise style="--d:3">
-        ${driftPhoto(centre, { alt: 'Paloveenaa – embroidered lavender ensemble', eager: true, sizes: '(min-width: 1024px) 300px, 38vw', frame: `aspect-[3/4.5] ${ARCH} bg-sand`, pos: 'object-top' })}
-        ${seal(hero.seal, '-bottom-6 -right-6 h-20 w-20 sm:-right-14 sm:bottom-10 sm:h-32 sm:w-32')}
-      </figure>
-      ${archFig(right, { cls: 'mb-10 sm:mb-20', d: 5, sizes: '(min-width: 1024px) 300px, 28vw', ratio: 'aspect-[3/4.3]' })}
+    <div class="grid h-[118vw] max-h-[620px] grid-cols-[1.3fr_1fr] grid-rows-2 gap-2.5 sm:h-[86vw] sm:max-h-[720px] sm:gap-3 lg:h-[clamp(480px,66svh,680px)]">
+      ${look(main, { cls: 'row-span-2', sizes: '(min-width: 1024px) 400px, 56vw', eager: true, d: 2, big: true })}
+      ${look(sideTop, { sizes: '(min-width: 1024px) 300px, 42vw', eager: true, d: 3 })}
+      ${look(sideBottom, { sizes: '(min-width: 1024px) 300px, 42vw', eager: true, d: 4 })}
     </div>
   </div>
 </section>`;
@@ -295,7 +337,7 @@ export function home(ctx) {
                 <span class="overflow-hidden">
                   <span class="block pt-2 text-[11px] uppercase tracking-[0.22em] text-taupe">${pieces(collectionProducts(ctx, c).length)}</span>
                   <span class="block max-w-md pt-3 text-[15px] leading-relaxed">${esc(c.text)}</span>
-                  <span class="mt-4 block overflow-hidden rounded-t-[50%_45%] rounded-b-[1.5rem] bg-sand lg:hidden">${productImg(c.image, { alt: '', sizes: '90vw', cls: 'aspect-[4/3.4] w-full object-cover object-[50%_22%]' })}</span>
+                  <span class="mt-4 block overflow-hidden rounded-frame bg-sand lg:hidden">${productImg(c.image, { alt: '', sizes: '90vw', cls: 'aspect-[4/3.4] w-full object-cover object-[50%_22%]' })}</span>
                   <span class="link-eyebrow mt-5">View collection ${icon('arrowRight', 'h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1')}</span>
                 </span>
               </span>
@@ -308,7 +350,7 @@ export function home(ctx) {
     </div>
     <div class="hidden lg:block">
       <div class="sticky top-32" data-reveal>
-        <div class="relative aspect-[4/5] overflow-hidden ${ARCH} bg-sand">
+        <div class="relative aspect-[4/5] overflow-hidden ${FRAME} bg-sand">
           ${col.items.map((c, i) => productImg(c.image, { alt: '', sizes: '520px', cls: `absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-[900ms] ease-silk${i ? ' scale-[1.04] opacity-0' : ''}` }).replace('<img ', `<img data-coll-img="${i}" `)).join('')}
         </div>
       </div>
@@ -337,7 +379,7 @@ export function home(ctx) {
     ${catalog.categories
       .map(
         (c) => `<a href="/product-category/${c.slug}/" class="group block w-[46%] shrink-0 text-center sm:w-auto">
-      <span class="block overflow-hidden ${ARCH} bg-sand">${productImg(c.image, { alt: '', sizes: '(min-width: 1024px) 230px, 46vw', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+      <span class="block overflow-hidden ${FRAME} bg-sand">${productImg(c.image, { alt: '', sizes: '(min-width: 1024px) 230px, 46vw', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
       <span class="mt-4 inline-flex items-center gap-2 font-serif text-[1.35rem] text-ink transition-colors group-hover:text-brand">${esc(c.name)}${icon('arrowRight', 'h-3.5 w-3.5 -translate-x-1 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100')}</span>
     </a>`
       )
@@ -367,7 +409,7 @@ export function home(ctx) {
   const st = pages.story;
   const storyTeaser = `<section class="container-site py-20 md:py-28">
   <div class="grid items-center gap-10 rounded-[2rem] bg-soft p-6 sm:p-10 md:grid-cols-[0.75fr_1.25fr] md:rounded-[2.5rem] lg:gap-16 lg:p-14" data-reveal>
-    <div class="mx-auto w-full max-w-[19rem]">${driftPhoto(st.teaserImage || st.image, { alt: '', sizes: '(min-width: 768px) 300px, 80vw', frame: `aspect-[4/5] ${ARCH} bg-sand`, pos: 'object-top' })}</div>
+    <div class="mx-auto w-full max-w-[19rem]">${driftPhoto(st.teaserImage || st.image, { alt: '', sizes: '(min-width: 768px) 300px, 80vw', frame: `aspect-[4/5] ${FRAME} bg-sand`, pos: 'object-top' })}</div>
     <div>
       <p class="eyebrow">${esc(st.eyebrow)}</p>
       <h2 class="section-title mt-4 text-balance">${esc(st.title)}</h2>
@@ -390,7 +432,7 @@ export function home(ctx) {
       jsonLd: { '@context': 'https://schema.org', '@type': 'Organization', name: settings.siteName, url: settings.siteUrl, logo: settings.siteUrl + `${IMG}/brand/logo-480.webp`, email: settings.email },
     },
     // Shop-first: categories and new pieces straight after the hero; the full story/essence/craft live on /about/.
-    body: heroSection + ribbon + cats + latest + offer + collections + storyTeaser + (featureOn(ctx, 'journal') ? journal : ''),
+    body: heroSection + ribbon + cats + latest + offer + collections + reviewsSection(ctx) + storyTeaser + (featureOn(ctx, 'journal') ? journal : ''),
   };
 }
 
@@ -405,7 +447,7 @@ export function collections(ctx) {
       const items = collectionProducts(ctx, c);
       return `<article class="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
     <a href="${collectionUrl(c)}" class="group block ${i % 2 ? 'lg:order-2' : ''}" data-reveal aria-label="${esc(c.title)}">
-      ${driftPhoto(c.image, { alt: '', eager: i === 0, sizes: '(min-width: 1024px) 560px, 90vw', frame: `aspect-[4/4.7] ${ARCH} bg-sand`, pos: 'object-top' })}
+      ${driftPhoto(c.image, { alt: '', eager: i === 0, sizes: '(min-width: 1024px) 560px, 90vw', frame: `aspect-[4/4.7] ${FRAME} bg-sand`, pos: 'object-top' })}
     </a>
     <div data-reveal>
       <p class="flex items-center gap-4 text-[11px] uppercase tracking-[0.26em] text-taupe"><span class="font-serif text-lg normal-case italic tracking-normal">0${i + 1}</span><span class="h-px w-10 bg-line"></span>${pieces(items.length)}</p>
@@ -413,7 +455,7 @@ export function collections(ctx) {
       <p class="lead mt-6 max-w-lg">${esc(c.text)}</p>
       ${items.length
         ? `<ul class="mt-10 grid grid-cols-3 gap-3 sm:gap-4">${items.slice(0, 3).map((p) => `<li><a href="${productUrl(p)}" class="group block">
-          <span class="block overflow-hidden rounded-2xl bg-sand">${productImg(p.image, { alt: '', sizes: '170px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+          <span class="block overflow-hidden rounded-frame bg-sand">${productImg(p.image, { alt: '', sizes: '170px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
           <span class="mt-2.5 block truncate font-serif text-[17px] text-ink transition group-hover:text-brand">${esc(p.name)}</span>
           <span class="block text-[13px] text-muted">${money(priceOf(p))}</span>
         </a></li>`).join('')}</ul>`
@@ -446,7 +488,7 @@ export function collection(ctx, c) {
     <p class="lead mt-6 max-w-xl" data-rise style="--d:3">${esc(c.text)}</p>
   </div>
   <figure class="mx-auto w-full max-w-sm lg:max-w-none" data-rise style="--d:3">
-    ${driftPhoto(c.image, { alt: '', eager: true, sizes: '(min-width: 1024px) 420px, 80vw', frame: `aspect-[4/3.6] ${ARCH} bg-sand`, pos: 'object-[50%_18%]' })}
+    ${driftPhoto(c.image, { alt: '', eager: true, sizes: '(min-width: 1024px) 420px, 80vw', frame: `aspect-[4/3.6] ${FRAME} bg-sand`, pos: 'object-[50%_18%]' })}
   </figure>
 </section>
 ${catalogGrid(items, { label: c.title, tiles: [customiseTile(ctx, items.length)] })}
@@ -455,7 +497,7 @@ ${catalogGrid(items, { label: c.title, tiles: [customiseTile(ctx, items.length)]
   <div class="mt-12 grid gap-6 sm:grid-cols-2">
     ${others
       .map((o) => `<a href="${collectionUrl(o)}" class="group grid grid-cols-[0.8fr_1.2fr] items-center gap-6 rounded-[2rem] bg-soft p-4 pr-6 transition hover:bg-sand/60 sm:p-5" data-reveal>
-      <span class="block overflow-hidden ${ARCH} bg-sand">${productImg(o.image, { alt: '', sizes: '220px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
+      <span class="block overflow-hidden ${FRAME} bg-sand">${productImg(o.image, { alt: '', sizes: '220px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' })}</span>
       <span>
         <span class="block text-[11px] uppercase tracking-[0.24em] text-taupe">${pieces(collectionProducts(ctx, o).length)}</span>
         <span class="mt-2 block font-serif text-[1.9rem] leading-tight text-ink">${esc(o.title)}</span>
@@ -478,18 +520,18 @@ export function shop(ctx, category = null) {
     ? `Heritage-inspired ${category.name.toLowerCase()} pieces, finished with craft and care.`
     : 'Every piece carries old crafts, prints and embroideries into elegant, contemporary silhouettes.';
 
-  // Style rail: arched tiles for "All" + every category, with piece counts. The current one is ringed.
-  const styleTile = (href, name, count, img, active, d) => `<li class="shrink-0" data-rise style="--d:${d}"><a href="${href}" class="group flex w-[84px] flex-col items-center text-center sm:w-[104px]"${active ? ' aria-current="page"' : ''}>
-      <span class="block w-full overflow-hidden rounded-t-[50%_40%] rounded-b-2xl bg-sand ring-offset-[3px] ring-offset-soft transition duration-300 ${active ? 'ring-2 ring-brand' : 'ring-1 ring-line/0 group-hover:ring-line'}">${img}</span>
+  // Style rail: an icon tile for "All" + every category (src/templates/style-icons.mjs), with piece counts.
+  // The current one is filled in brand brown.
+  const styleTile = (href, name, count, iconName, active, d) => `<li class="shrink-0" data-rise style="--d:${d}"><a href="${href}" class="group flex w-[84px] flex-col items-center text-center sm:w-[104px]"${active ? ' aria-current="page"' : ''}>
+      <span class="flex aspect-square w-full items-center justify-center rounded-frame border transition duration-300 ${active ? 'border-brand bg-brand text-ivory' : 'border-line bg-ivory text-brand group-hover:border-brand/40 group-hover:bg-white'}">${styleIcon(iconName, 'h-10 w-10 transition duration-500 group-hover:scale-110 sm:h-12 sm:w-12')}</span>
       <span class="mt-3 text-[13px] leading-tight ${active ? 'font-medium text-ink' : 'text-muted transition group-hover:text-ink'}">${esc(name)}</span>
       <span class="mt-0.5 text-[11px] text-taupe">${count}</span>
     </a></li>`;
-  const allImg = `<span class="flex aspect-[3/4] items-center justify-center bg-ivory"><img src="${IMG}/brand/favicon.png" alt="" width="50" height="50" class="h-9 w-9 transition duration-500 group-hover:scale-110"></span>`;
   const rail = `<ul class="no-scrollbar -mx-5 mt-10 flex gap-4 overflow-x-auto px-5 pb-1 pt-1 sm:mx-0 sm:gap-6 sm:px-0 md:mt-12" aria-label="Shop by style">
-      ${styleTile('/shop/', 'All pieces', catalog.products.length, allImg, !category, 2)}
+      ${styleTile('/shop/', 'All pieces', catalog.products.length, 'all', !category, 2)}
       ${catalog.categories
         .map((c, i) => styleTile(`/product-category/${c.slug}/`, c.name, catalog.products.filter((p) => p.categories.includes(c.slug)).length,
-          productImg(c.image, { alt: '', sizes: '110px', cls: 'zoom-img aspect-[3/4] w-full object-cover object-top' }), category?.slug === c.slug, 3 + i))
+          c.icon || c.slug, category?.slug === c.slug, 3 + i))
         .join('')}
     </ul>`;
 
@@ -543,13 +585,23 @@ export function product(ctx, p) {
   // Thumbnails: a row under the photo on mobile; a column beside it (same height as the photo) from md up.
   const gallery = `<div class="relative flex min-w-0 flex-col-reverse gap-4 ${images.length > 1 ? 'md:block md:pl-[104px]' : ''}" data-gallery data-rise style="--d:1">
     ${images.length > 1 ? `<div class="no-scrollbar flex gap-3 overflow-x-auto md:absolute md:inset-y-0 md:left-0 md:w-[88px] md:flex-col md:overflow-y-auto">
-      ${images.map((img, i) => `<button type="button" class="w-[70px] shrink-0 overflow-hidden rounded-2xl opacity-60 ring-brand ring-offset-2 ring-offset-ivory transition hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-1 md:w-full" data-thumb="${i}" aria-label="Show image ${i + 1}"${i ? '' : ' aria-current="true"'}>${productImg(img, { alt: '', sizes: '90px', cls: 'aspect-[3/4] w-full object-cover' })}</button>`).join('')}
+      ${images.map((img, i) => `<button type="button" class="w-[70px] shrink-0 overflow-hidden rounded-frame opacity-60 ring-brand ring-offset-2 ring-offset-ivory transition hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-1 md:w-full" data-thumb="${i}" aria-label="Show image ${i + 1}"${i ? '' : ' aria-current="true"'}>${productImg(img, { alt: '', sizes: '90px', cls: 'aspect-[3/4] w-full object-cover' })}</button>`).join('')}
     </div>` : ''}
-    <div class="relative flex-1 overflow-hidden rounded-[2rem] bg-sand">
+    <div class="relative flex-1 overflow-hidden rounded-frame bg-sand">
       ${images.map((img, i) => `<div class="${i ? 'absolute inset-0 opacity-0' : ''} transition-opacity duration-500" data-main="${i}">${productImg(img, { alt: i ? `${p.name} – image ${i + 1}` : p.name, eager: i === 0, sizes: '(min-width: 1024px) 560px, 100vw', cls: 'aspect-[3/4] w-full object-cover' })}</div>`).join('')}
-      ${onSale ? `<span class="absolute left-5 top-5 rounded-full bg-ivory/90 px-3 py-1 text-xs font-medium text-brand backdrop-blur">Save ${money(p.regularPrice - p.salePrice)}</span>` : ''}
+      ${onSale ? `<span class="absolute left-5 top-5 rounded-full bg-ivory/90 px-3 py-1 text-xs font-medium text-brand">Save ${money(p.regularPrice - p.salePrice)}</span>` : ''}
+      ${p.tryon && settings.tryon?.space ? `<button type="button" class="absolute bottom-5 right-5 inline-flex items-center gap-2 rounded-full bg-ivory/95 px-4 py-2.5 text-[13px] font-medium text-ink shadow-soft transition hover:bg-brand hover:text-ivory" data-try-on-open>${icon('camera', 'h-4 w-4')} Try on</button>` : ''}
     </div>
   </div>`;
+
+  // AI "Try on" from an uploaded photo (src/js/tryon.js). Only for products prepared with `npm run tryon`.
+  const canTry = !!(p.tryon && settings.tryon?.space);
+  const tryOnData = canTry ? esc(JSON.stringify({ garment: `${IMG}/tryon/${p.tryon.image}.webp`, name: p.name })) : '';
+  const tryOnBtn = canTry ? `<button type="button" class="group flex w-full items-center gap-4 rounded-3xl border border-line bg-white p-2 pr-5 text-left transition hover:border-brand" data-try-on="${tryOnData}">
+        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-dark text-ivory transition group-hover:bg-brand">${icon('camera', 'h-5 w-5')}</span>
+        <span class="min-w-0 flex-1"><span class="block text-[15px] font-medium text-ink">Try it on</span><span class="block text-[13px] text-taupe">Upload a photo and see yourself wearing it</span></span>
+        ${icon('arrowRight', 'h-5 w-5 text-taupe transition group-hover:translate-x-0.5 group-hover:text-brand')}
+      </button>` : '';
 
   const accordion = (title, html, open = false) => `<details class="group border-b border-line" ${open ? 'open' : ''}>
     <summary class="flex items-center justify-between py-5 font-serif text-xl text-ink transition hover:text-brand"><span>${title}</span><span class="faq-arrow text-taupe transition-transform duration-300">${icon('plus', 'h-5 w-5')}</span></summary>
@@ -578,6 +630,7 @@ export function product(ctx, p) {
         <button type="button" class="group/wl inline-flex w-14 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-brand hover:text-brand aria-pressed:border-brand aria-pressed:text-brand" data-wishlist="${p.id}" aria-pressed="false" aria-label="Add to wishlist">${icon('heart', 'h-5 w-5 group-aria-pressed/wl:fill-current')}</button>
       </div>
       <button type="button" class="btn-outline w-full py-4" data-buy-now="${p.id}" ${p.inStock ? '' : 'disabled'}>Buy now</button>
+      ${tryOnBtn}
       <div class="rounded-3xl bg-soft p-2 pl-5">
         <div class="flex items-center gap-4">
           <p class="min-w-0 flex-1 text-[13px] leading-snug text-muted">Want a different size, length or colour?</p>
@@ -624,7 +677,7 @@ export function product(ctx, p) {
       availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
   };
-  return { meta: { title: p.name, description: `${p.name} – ${cat ? cat.name : ''} at ${settings.siteName}. Now ${money(priceOf(p))}. Free shipping in India.`, image: imgUrl(p.image, 1200), jsonLd }, body };
+  return { meta: { scripts: p.tryon && settings.tryon?.space ? ['tryon.js'] : [], title: p.name, description: `${p.name} – ${cat ? cat.name : ''} at ${settings.siteName}. Now ${money(priceOf(p))}. Free shipping in India.`, image: imgUrl(p.image, 1200), jsonLd }, body };
 }
 
 /* ------------------------------------------------------------------ OUR STORY (/about/) */
@@ -639,8 +692,8 @@ export function about(ctx) {
     <p class="lead max-w-xl" data-rise style="--d:2">${esc(hero.text)}</p>
   </div>
   <div class="mt-12 grid grid-cols-[1.7fr_1fr] items-end gap-3 sm:gap-6 md:mt-16">
-    <figure data-rise style="--d:3">${driftPhoto(a.images[0], { alt: 'Paloveenaa – the collection', eager: true, sizes: '(min-width: 1024px) 750px, 62vw', frame: 'aspect-[4/3.4] rounded-t-[50%_40%] rounded-b-[1.75rem] bg-sand', pos: 'object-[50%_20%]' })}</figure>
-    <figure data-rise style="--d:4">${driftPhoto(a.images[1], { alt: '', sizes: '(min-width: 1024px) 440px, 36vw', frame: `aspect-[3/4.6] ${ARCH} bg-sand`, pos: 'object-top' })}</figure>
+    <figure data-rise style="--d:3">${driftPhoto(a.images[0], { alt: 'Paloveenaa – the collection', eager: true, sizes: '(min-width: 1024px) 750px, 62vw', frame: 'aspect-[4/3.4] rounded-frame bg-sand', pos: 'object-[50%_20%]' })}</figure>
+    <figure data-rise style="--d:4">${driftPhoto(a.images[1], { alt: '', sizes: '(min-width: 1024px) 440px, 36vw', frame: `aspect-[3/4.6] ${FRAME} bg-sand`, pos: 'object-top' })}</figure>
   </div>
 </section>
 ${storySection(ctx, { withLink: false })}
@@ -691,8 +744,8 @@ export function contact(ctx) {
   const s = ctx.settings;
   const body = `${pageTitle(c.title, [HOME, { label: 'Contact' }], { text: c.text })}
 <section class="container-site grid gap-8 pb-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-  <figure class="rounded-[2.25rem] bg-sand p-3 shadow-card" data-reveal>
-    ${driftPhoto(c.image, { alt: 'Paloveenaa – yellow anarkali with dupatta', sizes: '(min-width: 1024px) 480px, 90vw', frame: 'aspect-[4/5] rounded-[1.75rem]' })}
+  <figure data-reveal>
+    ${driftPhoto(c.image, { alt: 'Paloveenaa – yellow anarkali with dupatta', sizes: '(min-width: 1024px) 480px, 90vw', frame: 'aspect-[4/5] rounded-frame bg-sand' })}
   </figure>
   <div class="card p-7 sm:p-10" data-reveal>
     <p class="eyebrow">${esc(c.eyebrow || 'Get in touch')}</p>
@@ -734,7 +787,7 @@ export function blogPost(ctx, post) {
   <h1 class="mx-auto mt-5 max-w-4xl font-serif text-4xl leading-[1.08] text-balance md:text-6xl" data-rise style="--d:2">${esc(post.title)}</h1>
 </section>
 <article class="container-site pt-12">
-  <div class="overflow-hidden rounded-[2.25rem] bg-sand" data-rise style="--d:3">
+  <div class="overflow-hidden rounded-frame bg-sand" data-rise style="--d:3">
     ${anyImg(post.image, { alt: post.title, eager: true, sizes: '(min-width: 1200px) 1200px, 100vw', cls: 'aspect-[16/9] w-full object-cover' })}
   </div>
   <div class="prose-content mx-auto max-w-[720px] pt-14">${post.content}</div>

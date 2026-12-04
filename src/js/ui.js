@@ -166,7 +166,7 @@ export async function renderCheckoutSummary() {
 
 /* ---------------------------------------------------------------- wishlist page */
 const card = (p) => `<article class="group" data-product-id="${p.id}">
-  <div class="relative overflow-hidden rounded-[1.75rem] bg-sand">
+  <div class="relative overflow-hidden rounded-frame bg-sand">
     <a href="${p.url}" class="block">${img(p.image, 800, 'aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-[1.03]', p.name)}</a>
     <button type="button" class="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shadow hover:text-brand" data-wishlist-remove="${p.id}" aria-label="Remove ${esc(p.name)} from wishlist">${I.close}</button>
   </div>
