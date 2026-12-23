@@ -20,6 +20,14 @@
       "description": ""
     },
     {
+      "slug": "short-anarkali",
+      "name": "Short Anarkali",
+      "shortName": "Short Anarkali",
+      "image": "PV-ANARKALI-05",
+      "icon": "anarkali",
+      "description": ""
+    },
+    {
       "slug": "coord-sets",
       "name": "Coord Sets",
       "shortName": "Coord Sets",
@@ -127,6 +135,602 @@
     ]
   },
   "products": [
+    {
+      "id": 2001,
+      "slug": "red-anarkali-set",
+      "name": "Red Anarkali Set",
+      "regularPrice": 18999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-01",
+      "gallery": [],
+      "shortDescription": "<p>A striking red Anarkali crafted in luxurious Upada silk, featuring intricate kaddana, beads and stone embroidery. The sleeves are adorned with delicate handcrafted tassels, adding a touch of elegance. Paired with a matching Upada silk dupatta, beautifully embellished with kaddana, sequins and stones, this ensemble is perfect for festive celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Upada Silk (Anarkali and Dupatta)</li><li><strong>Colour:</strong> Red</li><li><strong>Work:</strong> Intricate kaddana, beads, sequins and stone embroidery with delicate tassel detailing on the sleeves.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2002,
+      "slug": "purple-resham-anarkali",
+      "name": "Purple Resham Anarkali",
+      "regularPrice": 14999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-02",
+      "gallery": [],
+      "shortDescription": "<p>An elegant royal purple Anarkali crafted in luxurious natural crepe, featuring full-length sleeves and intricate resham embroidery on the choli. The beautifully flared silhouette adds effortless grace to the ensemble. Paired with a delicate organza dupatta adorned with resham-embroidered scalloped edges, this ensemble is perfect for festive and special occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Natural Crepe (Anarkali), Organza (Dupatta)</li><li><strong>Colour:</strong> Purple</li><li><strong>Work:</strong> Intricate resham embroidery on the choli and scalloped embroidery along the dupatta edges.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2003,
+      "slug": "black-resham-anarkali",
+      "name": "Black Resham Anarkali",
+      "regularPrice": 14999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-03",
+      "gallery": [],
+      "shortDescription": "<p>An elegant royal black Anarkali crafted in luxurious natural crepe, featuring full-length sleeves and intricate resham embroidery on the choli. The beautifully flared silhouette adds effortless grace to the ensemble. Paired with a delicate organza dupatta adorned with resham-embroidered scalloped edges, this ensemble is perfect for festive and special occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Natural Crepe (Anarkali), Organza (Dupatta)</li><li><strong>Colour:</strong> Black</li><li><strong>Work:</strong> Intricate resham embroidery on the choli and scalloped embroidery along the dupatta edges.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2004,
+      "slug": "purple-kaddana-anarkali",
+      "name": "Purple Kaddana Anarkali",
+      "regularPrice": 13499,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-04",
+      "gallery": [],
+      "shortDescription": "<p>A graceful purple Anarkali crafted in pure crepe, adorned with delicate kaddana and sequin butis. The neckline features an intricate kaddana border, while the sleeves and ghera are beautifully finished with matching scalloped borders embellished with kaddana, sequins and pearls. The ensemble is paired with a pure chinon dupatta, complemented by the same elegant kaddana border as the neckline.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Crepe (Anarkali), Pure Chinon (Dupatta)</li><li><strong>Colour:</strong> Purple</li><li><strong>Work:</strong> Kaddana and sequin butis all over the Anarkali, with a kaddana border on the neckline and dupatta. Matching scalloped borders featuring kaddana, sequins and pearl embroidery on the sleeves and ghera.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2005,
+      "slug": "yellow-anarkali",
+      "name": "Yellow Anarkali",
+      "regularPrice": 10999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali",
+        "short-anarkali"
+      ],
+      "image": "PV-ANARKALI-05",
+      "gallery": [],
+      "shortDescription": "<p>A vibrant bright yellow short Anarkali adorned with intricate resham-embroidered patchwork, featuring a beautifully flared silhouette. Paired with natural crepe pants and a lightweight organza dupatta, delicately finished with resham-embroidered scallops along all its edges. A perfect blend of traditional charm and contemporary elegance, ideal for festive celebrations and Haldi ceremonies.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Mal Cotton (Anarkali), Natural Crepe (Pants), Organza (Dupatta)</li><li><strong>Colour:</strong> Bright Yellow</li><li><strong>Work:</strong> Intricate resham-embroidered patchwork on the Anarkali and delicate resham-embroidered scallops along all four edges of the dupatta.</li><li><strong>Set includes:</strong> Short Anarkali, Pants and Dupatta (3-piece set)</li><li><strong>Length:</strong> 45 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2006,
+      "slug": "shimmer-anarkali",
+      "name": "Shimmer Anarkali",
+      "regularPrice": 20999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-06",
+      "gallery": [],
+      "shortDescription": "<p>An exquisite Anarkali crafted in pure golden tissue, adorned with intricate hand embroidery using resham, sequins, beads and kaddana. The delicately embellished neckline, scattered embroidered butis and richly detailed ghera enhance its regal appeal. Paired with a beautifully hand-embroidered dupatta, this ensemble exudes timeless elegance and understated luxury, making it perfect for weddings and festive occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Golden Tissue (Anarkali)</li><li><strong>Colour:</strong> Ivory Gold</li><li><strong>Work:</strong> Intricate hand embroidery using resham, sequins, beads and kaddana, featuring an embellished neckline, scattered embroidered butis and a richly detailed ghera, complemented by a beautifully hand-embroidered dupatta.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2007,
+      "slug": "lime-green-anarkali",
+      "name": "Lime Green Anarkali",
+      "regularPrice": 14999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-07",
+      "gallery": [],
+      "shortDescription": "<p>A stunning lime green Anarkali crafted in pure georgette, adorned with delicate sequin and bead-embroidered butis all over. The gracefully flared silhouette is enhanced with a richly embellished golden ghera border featuring intricate zardozi, sequins, kaddana and pearl work. Paired with a matching pure georgette dupatta adorned with delicate embroidered butis, this ensemble beautifully blends traditional craftsmanship with contemporary elegance, perfect for weddings and festive celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Georgette (Anarkali and Dupatta)</li><li><strong>Colour:</strong> Lime Green</li><li><strong>Work:</strong> Delicate sequin and bead-embroidered butis all over the Anarkali and dupatta, with a heavy golden ghera border featuring intricate zardozi, sequins, kaddana and pearl embroidery.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2008,
+      "slug": "white-anarkali",
+      "name": "White Anarkali",
+      "regularPrice": 14999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali",
+        "short-anarkali"
+      ],
+      "image": "PV-ANARKALI-08",
+      "gallery": [],
+      "shortDescription": "<p>An elegant ivory short Anarkali crafted in pure Chanderi, featuring intricate resham, mukaish and zari embroidery, complemented by classic churidar sleeves and a delicately scalloped hemline. Paired with a beautifully flared rani pink Upada silk sharara and a matching Chanderi dupatta adorned with delicate resham, zari and mukaish-embroidered butis. This striking colour combination beautifully blends traditional craftsmanship with timeless elegance, making it perfect for festive celebrations and wedding occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Chanderi (Anarkali), Upada Silk (Sharara), Chanderi (Dupatta)</li><li><strong>Colour:</strong> Ivory and Rani Pink</li><li><strong>Work:</strong> Intricate resham, mukaish and zari embroidery on the short Anarkali, featuring churidar sleeves and a delicate scalloped hemline. The dupatta is adorned with resham, zari and mukaish-embroidered butis.</li><li><strong>Set includes:</strong> Short Anarkali, Sharara and Dupatta (3-piece set)</li><li><strong>Length:</strong> Anarkali – 45 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2009,
+      "slug": "black-gold-zari-anarkali",
+      "name": "Black & Gold Zari Anarkali",
+      "regularPrice": 13499,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "anarkali"
+      ],
+      "image": "PV-ANARKALI-09",
+      "gallery": [],
+      "shortDescription": "<p>An elegant black Anarkali crafted in natural crepe, featuring a beautifully embellished round neckline, full-length sleeves and a delicate golden waistline. The voluminous flare is enhanced with rich golden borders intricately embroidered with zari, sequins and dabka work. Paired with a delicate organza dupatta adorned with zari and sequin embroidery, this ensemble exudes timeless sophistication and regal charm, perfect for weddings and festive celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Natural Crepe (Anarkali), Organza (Dupatta)</li><li><strong>Colour:</strong> Black and Gold</li><li><strong>Work:</strong> Intricate golden zari, sequin and dabka embroidery on the ghera borders, complemented by an embellished round neckline and delicate golden waistline detailing. The organza dupatta features zari and sequin embroidery.</li><li><strong>Set includes:</strong> Anarkali and Dupatta (2-piece set)</li><li><strong>Length:</strong> 55 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size M.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2101,
+      "slug": "green-banarsi-lehenga",
+      "name": "Green Banarsi Lehenga",
+      "regularPrice": 49999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-01",
+      "gallery": [],
+      "shortDescription": "<p>Exuding timeless elegance, this exquisite pista green lehenga is crafted from luxurious pure Banarasi fabric and adorned with intricate hand embroidery of zardozi, dabka, resham knots, cutdana and delicate pearls. Paired with a beautifully embellished blouse and an ethereal paper silk dupatta, the ensemble reflects the richness of traditional Indian craftsmanship. A perfect blend of regal charm and contemporary sophistication, designed for your most memorable celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Banarsi</li><li><strong>Colour:</strong> Pista Green</li><li><strong>Work:</strong> Handcrafted zardozi, dabka, resham knots, cutdana and pearls</li><li><strong>Set includes:</strong> Lehenga, Blouse and Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2102,
+      "slug": "tota-pari-lehenga",
+      "name": "Tota Pari Lehenga",
+      "regularPrice": 39999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-02",
+      "gallery": [],
+      "shortDescription": "<p>Radiating understated luxury, this exquisite olive green lehenga is crafted from pure tissue fabric, lending it a beautiful sheen and a graceful flow. Intricately embellished with cutdana, beads and zari embroidery, the ensemble features a beautifully handcrafted blouse, a voluminous lehenga and an elegant dupatta with delicately embroidered borders. A timeless expression of refined craftsmanship and modern femininity, perfect for weddings and festive soirées.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Tissue</li><li><strong>Colour:</strong> Olive Green</li><li><strong>Work:</strong> Intricate hand embroidery with cutdana, beads and zari</li><li><strong>Set includes:</strong> Lehenga, Blouse and Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2103,
+      "slug": "rose-pink-lehenga",
+      "name": "Rose Pink Lehenga",
+      "regularPrice": 34999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-03",
+      "gallery": [],
+      "shortDescription": "<p>A beautiful fusion of traditional craftsmanship and contemporary elegance, this rose pink lehenga is crafted from luxurious pure Banarasi fabric with intricate zari weaving. The voluminous lehenga is paired with a sculpted corset-style blouse featuring a delicate dori tie-up at the back, finished with statement tassels. Complemented by a beautifully embellished mirror-work dupatta, this ensemble exudes feminine grace and effortless sophistication, making it perfect for weddings and festive celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Banarasi</li><li><strong>Colour:</strong> Rose Pink</li><li><strong>Work:</strong> Intricate zari weaving and mirror-work embroidery on the dupatta</li><li><strong>Blouse style:</strong> Corset-style blouse with a back dori tie-up and decorative tassels</li><li><strong>Set includes:</strong> Lehenga, Corset Blouse and Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2104,
+      "slug": "red-pink-ombre-lehenga",
+      "name": "Red & Pink Ombre Lehenga",
+      "regularPrice": 54999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-04",
+      "gallery": [],
+      "shortDescription": "<p>A striking celebration of colour and craftsmanship, this exquisite lehenga is crafted from luxurious Fendi fabric in a beautiful red and pink ombré. The ensemble features intricate floral resham embroidery, delicately highlighted with pearls, stones and zari, adding a touch of opulence. Paired with a richly embellished square-neckline blouse featuring cap sleeves, a gracefully flared lehenga and an elegant dupatta with intricately embroidered borders, this ensemble beautifully blends traditional artistry with contemporary sophistication. A statement piece designed for weddings and grand festive celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Fendi Ombre Fabric</li><li><strong>Colour:</strong> Red &amp; Pink Ombre</li><li><strong>Work:</strong> Floral resham embroidery highlighted with pearls, stones and zari</li><li><strong>Neckline:</strong> Square neckline</li><li><strong>Sleeves:</strong> Cap sleeves</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2105,
+      "slug": "multi-colour-lehenga",
+      "name": "Multi Colour Lehenga",
+      "regularPrice": 31999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-05",
+      "gallery": [],
+      "shortDescription": "<p>A stunning interplay of peach, olive green and dark lavender, this multicolour lehenga features beautifully patterned panels finished with an intricate machine-embroidered mirror-work border. Paired with an elaborately machine-embroidered blouse, adorned with handcrafted tassels featuring real mirrors, the ensemble beautifully balances traditional craftsmanship with contemporary glamour.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Banarsi</li><li><strong>Colour:</strong> Peach, Olive Green &amp; Dark Lavender</li><li><strong>Work:</strong> Intricate machine embroidery on the blouse and mirror-work lehenga border, complemented by handcrafted genuine mirror tassels on the blouse</li><li><strong>Set includes:</strong> Lehenga &amp; Blouse (2-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2106,
+      "slug": "ghungroo-lehenga",
+      "name": "Ghungroo Lehenga",
+      "regularPrice": 27999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-06",
+      "gallery": [],
+      "shortDescription": "<p>Crafted from luxurious Uppada silk, this exquisite peach and lime green lehenga features a beautifully pleated halter-neck blouse that adds a contemporary touch. The voluminous lehenga is adorned with an intricate machine-embroidered zari border, with delicate ghungroos embellishing each panel. Paired with a coordinated dupatta featuring an elegant embroidered border and ghungroo detailing, this ensemble beautifully captures the essence of traditional charm and modern sophistication.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Uppada Silk</li><li><strong>Colour:</strong> Peach &amp; Lime Green</li><li><strong>Work:</strong> Intricate machine-embroidered zari borders with delicate ghungroo embellishments on each lehenga kali and along the dupatta border</li><li><strong>Blouse style:</strong> Pleated halter-neck blouse</li><li><strong>Neckline:</strong> Halter neck</li><li><strong>Sleeves:</strong> Sleeveless</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2107,
+      "slug": "pintucks-golden-lehenga",
+      "name": "Pintucks Golden Lehenga",
+      "regularPrice": 26499,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-07",
+      "gallery": [],
+      "shortDescription": "<p>An exquisite interplay of rich textures and regal hues, this ensemble features a pure black velvet blouse with a sweetheart neckline, intricately hand-embroidered with dabka, zardozi, zari and beads, finished with delicate maroon pearl tassels. The golden pure tissue lehenga features elegant pintuck detailing, lending it a refined texture and graceful silhouette. Paired with a pure organza dupatta adorned with handcrafted scalloped borders in golden zari and beads, complemented by maroon tassels, this ensemble embodies timeless luxury and contemporary sophistication.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure velvet blouse, pure tissue lehenga and pure organza dupatta</li><li><strong>Colour:</strong> Black &amp; Gold with Maroon accents</li><li><strong>Work:</strong> Intricate hand embroidery featuring dabka, zardozi, zari and beads, complemented by maroon pearl tassels</li><li><strong>Blouse style:</strong> Sweetheart neckline with embellished shoulder straps</li><li><strong>Lehenga style:</strong> Flared lehenga with pintuck detailing</li><li><strong>Dupatta:</strong> Hand-embroidered scalloped borders with golden zari, beads and maroon tassels</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2108,
+      "slug": "lakhnawi-lehenga",
+      "name": "Lakhnawi Lehenga",
+      "regularPrice": 39999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-08",
+      "gallery": [],
+      "shortDescription": "<p>An epitome of timeless elegance, this exquisite peach pink lehenga features voluminous box pleats adorned with intricate, heavy Lucknowi resham embroidery. Paired with a beautifully embroidered square-neckline blouse and a richly detailed matching dupatta, the ensemble celebrates the finesse of traditional craftsmanship. Its delicate pastel hue and luxurious silhouette make it a perfect choice for weddings and grand celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Georgette</li><li><strong>Colour:</strong> Peach Pink</li><li><strong>Work:</strong> Intricate, heavy Lucknowi resham embroidery across the lehenga, blouse and dupatta</li><li><strong>Lehenga style:</strong> Voluminous box-pleated lehenga</li><li><strong>Neckline:</strong> Square neckline</li><li><strong>Sleeves:</strong> Short sleeves</li><li><strong>Dupatta:</strong> Matching dupatta with intricate resham embroidery</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2109,
+      "slug": "royal-blue-banarsi-silk-lehenga",
+      "name": "Royal Blue Banarsi Silk Lehenga",
+      "regularPrice": 33499,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-09",
+      "gallery": [],
+      "shortDescription": "<p>Crafted from luxurious pure Banarasi silk in a striking royal blue hue, this exquisite ensemble features a corset-style blouse adorned with intricate hand embroidery of zari, pearls, beads and sequins. The gracefully flared Banarasi silk lehenga is complemented by a pure organza dupatta featuring delicately embroidered scalloped borders and dainty butis scattered throughout. A captivating blend of traditional craftsmanship and contemporary elegance, perfect for making a regal statement.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Banarasi blouse, pure Banarasi silk lehenga and pure organza dupatta</li><li><strong>Colour:</strong> Royal Blue</li><li><strong>Work:</strong> Intricate hand embroidery featuring zari, pearls, beads and sequins</li><li><strong>Blouse style:</strong> Corset-style blouse with a sweetheart neckline</li><li><strong>Lehenga style:</strong> Voluminous flared lehenga</li><li><strong>Dupatta:</strong> Delicately embroidered scalloped borders with dainty butis scattered throughout</li><li><strong>Set includes:</strong> Lehenga, Corset Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2110,
+      "slug": "marigold-lehenga",
+      "name": "Marigold Lehenga",
+      "regularPrice": 44999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-10",
+      "gallery": [],
+      "shortDescription": "<p>A vibrant celebration of colour and craftsmanship, this marigold yellow lehenga is crafted from floral organza fabric, beautifully highlighted with intricate zari and sequin embroidery. The elegant deep V-neckline blouse and lehenga waistband are further embellished with exquisite handcrafted kundan detailing, adding a regal touch. Paired with a luxurious pure organza dupatta adorned with kundan, zari and sequin work, this ensemble is a perfect blend of traditional grandeur and contemporary elegance.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Floral organza lehenga and blouse with a pure organza dupatta</li><li><strong>Colour:</strong> Marigold Yellow with Multicolour Floral Detailing</li><li><strong>Work:</strong> Floral detailing highlighted with zari and sequins, complemented by intricate handcrafted kundan embellishments on the blouse and lehenga waistband</li><li><strong>Neckline:</strong> Deep V-neckline</li><li><strong>Sleeves:</strong> Elbow-length sleeves</li><li><strong>Lehenga style:</strong> Voluminous flared lehenga</li><li><strong>Dupatta:</strong> Pure organza dupatta embellished with kundan, zari and sequin embroidery</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size M.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2111,
+      "slug": "turquoise-blue-gajra-lehenga",
+      "name": "Turquoise Blue Gajra Lehenga",
+      "regularPrice": 44999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-11",
+      "gallery": [],
+      "shortDescription": "<p>Crafted from luxurious pure georgette in a captivating turquoise blue hue, this exquisite lehenga features intricate zari weaving that lends it a subtle golden shimmer. The contemporary corset-style blouse, lehenga border and dupatta are beautifully adorned with intricate hand embroidery featuring gemstones, zari and delicate gajra work. The fluid silhouette and opulent detailing create a perfect harmony of traditional craftsmanship and modern glamour, making it an elegant choice for weddings and grand festive celebrations.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Georgette with zari weaving</li><li><strong>Colour:</strong> Turquoise Blue</li><li><strong>Work:</strong> Intricate hand embroidery featuring gemstones, zari and delicate gajra work on the blouse, lehenga border and dupatta</li><li><strong>Blouse style:</strong> Corset-style blouse with an embellished sweetheart neckline</li><li><strong>Lehenga style:</strong> Voluminous flared lehenga with zari weaving and a hand-embroidered border</li><li><strong>Dupatta:</strong> Coordinated dupatta with intricately handcrafted embellishments</li><li><strong>Set includes:</strong> Lehenga, Corset Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size M.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2112,
+      "slug": "rust-orange-lehenga",
+      "name": "Rust Orange Lehenga",
+      "regularPrice": 39999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-12",
+      "gallery": [],
+      "shortDescription": "<p>Exuding warmth and regal elegance, this exquisite rust orange lehenga is crafted from luxurious pure tissue fabric, adorned with intricate cutdana, beads and zari embroidery. The beautifully embellished blouse is further highlighted with handcrafted kundan detailing, adding a touch of opulence to the ensemble. Complemented by a matching dupatta featuring delicate all-over embroidery and richly embellished borders, this ensemble celebrates timeless Indian craftsmanship and refined sophistication, making it perfect for weddings and festive occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Tissue</li><li><strong>Colour:</strong> Burnt Orange</li><li><strong>Work:</strong> Intricate cutdana, beads and zari embroidery, complemented by handcrafted kundan embellishments on the blouse</li><li><strong>Blouse style:</strong> Embellished blouse with elbow-length sleeves</li><li><strong>Lehenga style:</strong> Voluminous flared lehenga with delicate embroidery and a richly embellished border</li><li><strong>Dupatta:</strong> Matching dupatta featuring intricate all-over embroidery and embellished borders</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size M.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2113,
+      "slug": "aqua-blue-floral-lehenga",
+      "name": "Aqua Blue Floral Lehenga",
+      "regularPrice": 39999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "lehenga"
+      ],
+      "image": "PV-LEHENGA-13",
+      "gallery": [],
+      "shortDescription": "<p>A vibrant expression of elegance, this exquisite turquoise blue lehenga is crafted from multicoloured floral organza fabric, beautifully highlighted with zari and sequins. The intricately embellished blouse and lehenga waistband feature handcrafted mirror work, zari and cutdana embroidery, adding a luxurious sparkle. Paired with a pure organza dupatta adorned with delicate mirror work, zari and sequin work, this ensemble captures the perfect harmony of traditional artistry and contemporary charm.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Floral organza lehenga and blouse with a pure organza dupatta</li><li><strong>Colour:</strong> Aqua Blue with Multicoloured Floral Detailing</li><li><strong>Work:</strong> Floral detailing highlighted with zari and sequins, complemented by intricate handcrafted mirror work, zari and cutdana embroidery on the blouse and lehenga waistband</li><li><strong>Neckline:</strong> Sweetheart neckline</li><li><strong>Sleeves:</strong> Elbow-length sleeves</li><li><strong>Lehenga style:</strong> Voluminous flared lehenga</li><li><strong>Dupatta:</strong> Pure organza dupatta embellished with mirror work, zari and sequin work</li><li><strong>Set includes:</strong> Lehenga, Blouse &amp; Dupatta (3-piece set)</li><li><strong>Lehenga length:</strong> 42 inches</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li><li><strong>Model size:</strong> The model is wearing size M.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-23",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
     {
       "id": 1952,
       "slug": "product-9",

@@ -647,7 +647,7 @@ export function product(ctx, p) {
       ${accordion('Description', p.description || `<p>A ${cat ? esc(cat.name.toLowerCase()) : 'piece'} from ${esc(settings.siteName)}, where heritage artistry meets contemporary silhouettes. Each piece is finished with care – the details, borders and motifs are made to be noticed up close.</p>`, true)}
       ${accordion('Size &amp; fit', `<p>Available in ${(p.sizes || []).map(esc).join(', ') || 'multiple sizes'}. Check the <button type="button" class="text-brand underline underline-offset-4" data-open-size-chart>size chart</button> for bust, waist, hip and shoulder measurements. Between two sizes? Choose the larger one.</p>`)}
       ${accordion('Shipping &amp; returns', `<p>Free shipping on all orders within India, with one-day delivery in select cities. Track every step in <a href="/account/" class="text-brand underline underline-offset-4">My orders</a>. See our <a href="/refund-returns/" class="text-brand underline underline-offset-4">refund &amp; returns policy</a> for details.</p>`)}
-      ${accordion('Care', '<p>Gentle hand wash or dry clean to protect embroidery and prints. Dry in shade, and iron on low heat on the reverse side.</p>')}
+      ${accordion('Care', p.care ? `<p>${esc(p.care)}</p>` : '<p>Gentle hand wash or dry clean to protect embroidery and prints. Dry in shade, and iron on low heat on the reverse side.</p>')}
     </div>
   </div>`;
 
