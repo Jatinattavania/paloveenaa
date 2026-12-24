@@ -54,6 +54,13 @@
       "shortName": "Saree",
       "image": "PV-SAREE-02",
       "description": ""
+    },
+    {
+      "slug": "draped-skirt",
+      "name": "Draped Skirt",
+      "shortName": "Skirt",
+      "image": "PV-SKIRT-03",
+      "description": ""
     }
   ],
   "sizeChart": {
@@ -142,6 +149,141 @@
     ]
   },
   "products": [
+    {
+      "id": 2301,
+      "slug": "green-banarsi-draped-skirt",
+      "name": "Green Banarsi Draped Skirt",
+      "regularPrice": 10999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-skirt"
+      ],
+      "image": "PV-SKIRT-01",
+      "gallery": [],
+      "shortDescription": "<p>A perfect fusion of traditional craftsmanship and contemporary elegance, this olive green ensemble features a beautifully structured pure Banarasi corset top adorned with intricate golden woven floral motifs. The sweetheart neckline, delicate shoulder straps and pointed hemline create a flattering, sculpted silhouette.</p><p>Paired with a luxurious pure crepe draped skirt in a timeless olive green hue, the skirt features soft gathers and cascading front drapes that lend graceful movement and a fluid finish to the ensemble.</p><p>Effortlessly sophisticated and modern, this two-piece Indo-Western ensemble is an ideal choice for cocktail evenings, mehendi celebrations, festive gatherings and wedding festivities.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure Banarasi corset top and pure crepe draped skirt</li><li><strong>Colour:</strong> Olive green with antique gold detailing</li><li><strong>Work:</strong> Intricate golden floral Banarasi weaving on the corset top</li><li><strong>Neckline:</strong> Sweetheart neckline with delicate shoulder straps</li><li><strong>Set includes:</strong> 2 pieces – Corset top and draped skirt</li><li><strong>Length:</strong> Cropped corset top and floor-length draped skirt</li><li><strong>Wash care:</strong> Dry clean only</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2302,
+      "slug": "sequin-draped-skirt",
+      "name": "Sequin Draped Skirt",
+      "regularPrice": 19999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-skirt"
+      ],
+      "image": "PV-SKIRT-02",
+      "gallery": [],
+      "shortDescription": "<p>An exquisite blend of contemporary elegance and intricate craftsmanship, this champagne gold three-piece ensemble is designed to make a statement. The structured corset features a flattering neckline and a beautifully contoured waistline, crafted from pure georgette and adorned with intricate resham and sequin embroidery that lends a luxurious shimmer.</p><p>The outfit is complemented by a long, flowy pure georgette shrug, embellished with delicate resham and sequin work. Its effortless movement and cascading silhouette add a touch of drama and sophistication.</p><p>Paired with a pure Lycra draped skirt, the ensemble features graceful pleats and a fluid silhouette that beautifully accentuates the figure while ensuring comfort. The soft champagne hue and the contrast between intricate embroidery and smooth draping create a refined, glamorous look.</p><p>Perfect for cocktail evenings, wedding receptions, engagement ceremonies and festive celebrations, this ensemble embodies modern Indian luxury with timeless elegance.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure georgette corset and shrug, pure Lycra draped skirt</li><li><strong>Colour:</strong> Champagne gold</li><li><strong>Work:</strong> Intricate resham and sequin embroidery on the corset and shrug</li><li><strong>Set includes:</strong> 3 pieces – structured corset, flowy embroidered shrug and draped skirt</li><li><strong>Length:</strong> Waist-length corset, long asymmetric shrug and floor-length draped skirt</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2303,
+      "slug": "onion-pink-draped-skirt",
+      "name": "Onion Pink Draped Skirt",
+      "regularPrice": 13999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-skirt"
+      ],
+      "image": "PV-SKIRT-03",
+      "gallery": [],
+      "shortDescription": "<p>An elegant fusion of feminine charm and contemporary sophistication, this onion pink two-piece ensemble features an intricately embroidered corset paired with a beautifully draped skirt.</p><p>Crafted from pure net, the corset is adorned with exquisite floral embroidery featuring fine resham, beads, pearls and kundan work, creating a rich and delicate three-dimensional effect. The slender shoulder straps, scalloped neckline and structured silhouette beautifully accentuate the waist, adding a touch of modern glamour.</p><p>The corset is paired with a pure crepe draped skirt featuring artfully gathered pleats and a graceful cascading front drape. The soft texture and fluid fall of the fabric create an effortlessly flattering silhouette, perfectly balancing the intricacy of the embroidered corset.</p><p>The sophisticated onion pink hue, complemented by delicate ivory embellishments, makes this ensemble a timeless statement of understated luxury. Perfect for cocktail parties, engagement ceremonies, wedding festivities and special occasions, this outfit beautifully combines traditional craftsmanship with modern elegance.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure net corset and pure crepe draped skirt</li><li><strong>Colour:</strong> Onion pink with ivory embellishments</li><li><strong>Work:</strong> Intricate floral embroidery with resham, beads, pearls and kundan work</li><li><strong>Set includes:</strong> 2 pieces – embroidered corset and pleated draped skirt</li><li><strong>Length:</strong> Waist-length corset and floor-length draped skirt</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2304,
+      "slug": "bottle-green-draped-skirt",
+      "name": "Bottle Green Draped Skirt",
+      "regularPrice": 12999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-skirt"
+      ],
+      "image": "PV-SKIRT-04",
+      "gallery": [],
+      "shortDescription": "<p>A captivating blend of traditional craftsmanship and modern sophistication, this bottle green two-piece ensemble is crafted from luxurious pure crepe, offering a beautifully fluid and elegant silhouette.</p><p>The sleeveless jacket-style top features a flattering V-neckline, a structured fit and an intricately scalloped hemline. Adorned with exquisite resham embroidery, delicate white pearls and kundan embellishments, the top showcases beautifully detailed floral and paisley motifs that create a striking contrast against the rich bottle green base.</p><p>Paired with a pure crepe draped skirt, the ensemble features artistically gathered front pleats and an asymmetric hemline, adding graceful movement and a contemporary touch. The smooth texture and natural fall of the fabric perfectly complement the intricately embroidered top.</p><p>A statement of understated luxury, this ensemble is perfect for cocktail evenings, festive gatherings, mehendi ceremonies and wedding celebrations. Its refined colour palette, intricate detailing and contemporary silhouette make it an effortlessly elegant choice for special occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure crepe top and draped skirt</li><li><strong>Colour:</strong> Bottle green with white embellishments</li><li><strong>Work:</strong> Intricate floral and paisley embroidery with resham, white pearls and kundan work</li><li><strong>Set includes:</strong> 2 pieces – embroidered sleeveless jacket-style top and pleated draped skirt</li><li><strong>Length:</strong> Hip-length top and ankle-length draped skirt with an asymmetric hemline</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2305,
+      "slug": "peach-draped-skirt",
+      "name": "Peach Draped Skirt",
+      "regularPrice": 12999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-skirt"
+      ],
+      "image": "PV-SKIRT-05",
+      "gallery": [],
+      "shortDescription": "<p>A captivating blend of traditional craftsmanship and modern sophistication, this peach two-piece ensemble is crafted from luxurious pure crepe, offering a beautifully fluid and elegant silhouette.</p><p>The sleeveless jacket-style top features a flattering V-neckline, a structured fit and an intricately scalloped hemline. Adorned with exquisite resham embroidery, delicate white pearls and kundan embellishments, the top showcases beautifully detailed floral and paisley motifs that create a striking contrast against the soft peach base.</p><p>Paired with a pure crepe draped skirt, the ensemble features artistically gathered front pleats and an asymmetric hemline, adding graceful movement and a contemporary touch. The smooth texture and natural fall of the fabric perfectly complement the intricately embroidered top.</p><p>A statement of understated luxury, this ensemble is perfect for cocktail evenings, festive gatherings, mehendi ceremonies and wedding celebrations. Its refined colour palette, intricate detailing and contemporary silhouette make it an effortlessly elegant choice for special occasions.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure crepe top and draped skirt</li><li><strong>Colour:</strong> Peach with white embellishments</li><li><strong>Work:</strong> Intricate floral and paisley embroidery with resham, white pearls and kundan work</li><li><strong>Set includes:</strong> 2 pieces – embroidered sleeveless jacket-style top and pleated draped skirt</li><li><strong>Length:</strong> Hip-length top and ankle-length draped skirt with an asymmetric hemline</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
     {
       "id": 2201,
       "slug": "baby-pink-saree",

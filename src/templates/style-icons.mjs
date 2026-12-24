@@ -13,6 +13,8 @@ const PATHS = {
   indowestern: '<path d="M20.5 5.5c.9 1.7 2.1 2.6 3.5 2.6s2.6-.9 3.5-2.6"/><path d="M20.5 5.5 16.2 7.4 15.4 33H22l2-4 2 4h6.6l-.8-25.6-4.3-1.9"/><path d="M16.2 7.4 13 17.5l2.6.8M31.8 7.4 35 17.5l-2.6.8"/><path d="M24 8.1V29"/><path d="M18.4 33l-.6 9h3.6l1-9M29.6 33l.6 9h-3.6l-1-9"/>',
   // draped saree: short blouse, slim floor-length drape with front pleats, pallu across the body and down from the shoulder
   'draped-saree': '<path d="M20 6.5c1.1 1.7 2.5 2.5 4 2.5s2.9-.8 4-2.5"/><path d="M20 6.5 16.5 8.4l1.5 7.1h12l1.5-7.1L28 6.5"/><path d="M18 19.5h12l2.6 22.5H15.4L18 19.5Z"/><path d="M21.6 31.5 21 42M24 31.5V42M26.4 31.5 27 42"/><path d="M16.5 8.4 31 24.5"/><path d="M16.5 8.4c-2.6 7.5-3.6 15.5-3.2 24.5"/>',
+  // draped skirt: strappy corset top over a long skirt with a cascading front drape
+  'draped-skirt': '<path d="M19.5 5.5v4.2M28.5 5.5v4.2"/><path d="M18 9.7c2 1.7 4 2.3 6 1.1 2 1.2 4 .6 6-1.1l.6 8.8-6.6 2-6.6-2L18 9.7Z"/><path d="M17.6 20.5h12.8L32 42H16l1.6-21.5Z"/><path d="M24 22.5c-2.4 3.5 2.4 5.5 0 9s2.4 5.5 0 9"/><path d="M20.5 26 19.5 42M27.5 26l1 16"/>',
   // founders favourite: a star with a small sparkle
   'founders-favourite': '<path d="m24 9 4.3 8.8 9.7 1.4-7 6.9 1.6 9.7L24 31.2l-8.6 4.6 1.6-9.7-7-6.9 9.7-1.4L24 9Z"/><path d="M38 33v6M35 36h6"/>',
 };

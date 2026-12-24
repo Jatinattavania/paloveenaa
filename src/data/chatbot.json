@@ -29,7 +29,8 @@
     "coord-sets": ["coord", "co-ord", "co ord", "coords", "co-ords", "set", "sets", "matching set"],
     "founders-favourite": ["founder", "favourite", "favorite", "bestseller", "best seller", "popular"],
     "lehenga": ["lehengas", "lehnga", "lahenga", "lengha", "ghagra", "bridal", "wedding"],
-    "draped-saree": ["saree", "sarees", "sari", "saris", "saaree", "drape", "draped", "pre-draped", "pre draped", "ready to wear saree"]
+    "draped-saree": ["saree", "sarees", "sari", "saris", "saaree", "drape", "draped", "pre-draped", "pre draped", "ready to wear saree"],
+    "draped-skirt": ["skirt", "skirts", "draped skirt", "drape skirt", "corset", "corset top", "dhoti skirt"]
   },
 
   "topics": [
