@@ -583,7 +583,7 @@ export function product(ctx, p) {
   const onSale = p.salePrice != null && p.salePrice < p.regularPrice;
 
   // Thumbnails: a row under the photo on mobile; a column beside it (same height as the photo) from md up.
-  const gallery = `<div class="relative flex min-w-0 flex-col-reverse gap-4 ${images.length > 1 ? 'md:block md:pl-[104px]' : ''}" data-gallery data-rise style="--d:1">
+  const gallery = `<div class="relative flex min-w-0 flex-col-reverse gap-4 self-start ${images.length > 1 ? 'md:block md:pl-[104px]' : ''}" data-gallery data-rise style="--d:1">
     ${images.length > 1 ? `<div class="no-scrollbar flex gap-3 overflow-x-auto md:absolute md:inset-y-0 md:left-0 md:w-[88px] md:flex-col md:overflow-y-auto">
       ${images.map((img, i) => `<button type="button" class="w-[70px] shrink-0 overflow-hidden rounded-frame opacity-60 ring-brand ring-offset-2 ring-offset-ivory transition hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-1 md:w-full" data-thumb="${i}" aria-label="Show image ${i + 1}"${i ? '' : ' aria-current="true"'}>${productImg(img, { alt: '', sizes: '90px', cls: 'aspect-[3/4] w-full object-cover' })}</button>`).join('')}
     </div>` : ''}

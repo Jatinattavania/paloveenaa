@@ -28,7 +28,8 @@
     "anarkali": ["anarkalis", "anarkalli", "anarkaly", "kurta", "suit", "gown"],
     "coord-sets": ["coord", "co-ord", "co ord", "coords", "co-ords", "set", "sets", "matching set"],
     "founders-favourite": ["founder", "favourite", "favorite", "bestseller", "best seller", "popular"],
-    "lehenga": ["lehengas", "lehnga", "lahenga", "lengha", "ghagra", "bridal", "wedding"]
+    "lehenga": ["lehengas", "lehnga", "lahenga", "lengha", "ghagra", "bridal", "wedding"],
+    "draped-saree": ["saree", "sarees", "sari", "saris", "saaree", "drape", "draped", "pre-draped", "pre draped", "ready to wear saree"]
   },
 
   "topics": [

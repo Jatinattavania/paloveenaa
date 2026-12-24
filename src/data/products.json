@@ -47,6 +47,13 @@
       "shortName": "Lehenga",
       "image": "IMG_2650",
       "description": ""
+    },
+    {
+      "slug": "draped-saree",
+      "name": "Draped Saree",
+      "shortName": "Saree",
+      "image": "PV-SAREE-02",
+      "description": ""
     }
   ],
   "sizeChart": {
@@ -135,6 +142,141 @@
     ]
   },
   "products": [
+    {
+      "id": 2201,
+      "slug": "baby-pink-saree",
+      "name": "Baby Pink Saree",
+      "regularPrice": 12999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-saree"
+      ],
+      "image": "PV-SAREE-01",
+      "gallery": [],
+      "shortDescription": "<p>A beautiful blend of contemporary elegance and timeless femininity, this baby pink pre-draped saree is crafted from luxurious natural crepe, offering a soft, fluid drape with a subtle sheen.</p><p>The saree is paired with a meticulously pleated corset-style blouse, featuring delicate spaghetti straps and a structured silhouette that beautifully accentuates the waistline. The blouse is adorned with scattered silver-toned Kundan embellishments, adding a touch of sparkle and understated glamour.</p><p>The effortlessly draped pallu and graceful pleats create a flattering silhouette, making this ensemble a perfect choice for cocktail parties, engagement ceremonies, festive celebrations and wedding soirées.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Natural Crepe</li><li><strong>Colour:</strong> Baby Pink</li><li><strong>Work:</strong> Silver-toned Kundan embellishments on a finely pleated corset-style blouse</li><li><strong>Set includes:</strong> Pre-draped saree with a structured pleated corset-style blouse featuring delicate spaghetti straps</li><li><strong>Length:</strong> Floor-length saree</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2202,
+      "slug": "black-saree",
+      "name": "Black Saree",
+      "regularPrice": 19999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-saree"
+      ],
+      "image": "PV-SAREE-02",
+      "gallery": [],
+      "shortDescription": "<p>An exquisite blend of timeless sophistication and contemporary elegance, this black pre-draped saree is crafted from luxurious natural crepe, offering a fluid silhouette and a graceful fall.</p><p>The saree is paired with a beautifully structured, full-sleeved blouse featuring a high round neckline, intricately adorned with golden Zardozi, Dabka, sequins and cutdana embroidery. The sleeve cuffs are accentuated with matching embroidery, adding a refined touch to the understated blouse.</p><p>The highlight of this ensemble is its elegant free-flowing pallu, crafted from pure organza, lending a delicate, sheer and ethereal appeal. The pallu features intricately hand-embroidered floral and vine motifs around the shoulder, complemented by fine cascading lines of embellishments. The exquisite Zardozi, Dabka, sequins and cutdana work adds depth, texture and a luxurious golden shimmer to the ensemble.</p><p>A perfect statement piece for cocktail evenings, wedding receptions and festive celebrations, this saree effortlessly combines traditional craftsmanship with modern sophistication.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Natural Crepe (Saree and Blouse), Pure Organza (Pallu)</li><li><strong>Colour:</strong> Black with golden embellishments</li><li><strong>Work:</strong> Intricate Zardozi, Dabka, sequins and cutdana embroidery on the neckline, sleeve cuffs and pallu, featuring delicate floral and vine motifs with cascading embellished lines</li><li><strong>Set includes:</strong> Pre-draped saree with a free-flowing embroidered pure organza pallu and a full-sleeved blouse featuring an embellished high round neckline</li><li><strong>Length:</strong> Floor-length saree</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2203,
+      "slug": "mint-green-draped-saree",
+      "name": "Mint Green Draped Saree",
+      "regularPrice": 11999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-saree"
+      ],
+      "image": "PV-SAREE-03",
+      "gallery": [],
+      "shortDescription": "<p>A perfect blend of timeless elegance and contemporary glamour, this mint green saree is crafted from luxurious glossy satin fabric, offering a beautiful sheen, smooth texture, and graceful drape. The saree is enhanced with a shimmering metallic gota border that adds a touch of sophistication to its minimalistic design.</p><p>Paired with a statement corset-style blouse crafted from gota crush fabric, the ensemble features delicate shoulder straps and a structured silhouette that adds a modern and fashionable touch to the traditional saree. The contrast between the soft, flowing satin and the rich metallic texture of the blouse creates an effortlessly elegant look.</p><p>The refreshing mint green hue makes this ensemble a perfect choice for cocktail parties, wedding festivities, receptions, and special occasions. Designed for the modern woman who appreciates understated luxury with a contemporary edge.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Glossy satin saree and gota crush fabric blouse</li><li><strong>Colour:</strong> Mint green with metallic gold accents</li><li><strong>Work:</strong> Shimmering gota border along the saree, paired with a textured gota crush corset-style blouse featuring delicate shoulder straps and a structured silhouette</li><li><strong>Set includes:</strong> 2-piece set – Saree and corset-style blouse</li><li><strong>Length:</strong> Full-length saree</li><li><strong>Wash care:</strong> Dry clean only (recommended)</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2204,
+      "slug": "peach-lakhnawi-saree",
+      "name": "Peach Lakhnawi Saree",
+      "regularPrice": 17999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-saree"
+      ],
+      "image": "PV-SAREE-04",
+      "gallery": [],
+      "shortDescription": "<p>An exquisite blend of traditional craftsmanship and contemporary elegance, this soft peach pre-draped saree is crafted from luxurious pure crepe fabric, offering a fluid fall and a beautifully graceful silhouette.</p><p>The saree is paired with a pure Lakhnawi fabric blouse, intricately embellished with delicate beads, sequins and resham embroidery, creating an elegant floral pattern with a subtle shimmer. The fitted blouse features an asymmetrical neckline with a delicate shoulder strap, adding a modern touch to the ensemble.</p><p>The saree drape is seamlessly attached to the blouse, ensuring effortless styling and a refined, structured look. The beautifully gathered pleats enhance the silhouette while maintaining comfort and ease of movement.</p><p>Perfect for cocktail evenings, engagement ceremonies, wedding festivities and intimate celebrations, this ensemble embodies understated luxury and timeless femininity.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure crepe saree with a pure Lakhnawi fabric blouse</li><li><strong>Colour:</strong> Soft peach</li><li><strong>Work:</strong> Intricate floral embroidery embellished with beads, sequins and resham threadwork</li><li><strong>Blouse style:</strong> Fitted sleeveless blouse with an asymmetrical neckline and a delicate shoulder strap</li><li><strong>Drape style:</strong> Pre-draped saree with an attached pallu to the blouse and gracefully gathered pleats</li><li><strong>Set includes:</strong> Pre-draped saree and embroidered blouse with attached pallu</li><li><strong>Length:</strong> Floor-length</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
+    {
+      "id": 2205,
+      "slug": "purple-draped-saree",
+      "name": "Purple Draped Saree",
+      "regularPrice": 13999,
+      "salePrice": null,
+      "sku": "",
+      "inStock": true,
+      "categories": [
+        "draped-saree"
+      ],
+      "image": "PV-SAREE-05",
+      "gallery": [],
+      "shortDescription": "<p>An elegant fusion of traditional artistry and contemporary sophistication, this rich plum-purple pre-draped saree is crafted from luxurious pure georgette fabric, offering a lightweight feel and a beautifully fluid silhouette.</p><p>The saree is adorned with intricate golden Mukesh work, featuring delicate floral and vine motifs that create a subtle, luxurious shimmer. The sheer, free-flowing pallu enhances the elegance of the ensemble, while the gracefully gathered drape beautifully accentuates the silhouette.</p><p>Paired with a coordinated deep-back blouse, this ensemble effortlessly blends timeless Indian craftsmanship with modern femininity.</p><p>Perfect for wedding festivities, cocktail evenings, festive gatherings and special occasions, this saree is a statement of understated glamour and refined elegance.</p>",
+      "description": "<ul><li><strong>Fabric:</strong> Pure georgette</li><li><strong>Colour:</strong> Rich plum purple</li><li><strong>Work:</strong> Intricate golden Mukesh work featuring delicate floral and vine motifs</li><li><strong>Blouse style:</strong> Coordinated fitted blouse with a deep-back neckline</li><li><strong>Drape style:</strong> Pre-draped saree with elegantly gathered pleats and a free-flowing pallu</li><li><strong>Set includes:</strong> Pre-draped saree and matching blouse</li><li><strong>Length:</strong> Floor-length</li><li><strong>Wash care:</strong> Dry clean only</li><li><strong>Model size:</strong> The model is wearing size S.</li></ul>",
+      "care": "Dry clean only (recommended) to protect the embroidery and fabric.",
+      "date": "2026-12-24",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "soldOutSizes": []
+    },
     {
       "id": 2001,
       "slug": "red-anarkali-set",
